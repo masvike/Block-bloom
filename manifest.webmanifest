@@ -1,0 +1,15 @@
+{
+  "name": "Block Bloom",
+  "short_name": "Block Bloom",
+  "description": "A block puzzle game: drag pieces onto the board and clear rows and columns.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151845",
+  "theme_color": "#151845",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

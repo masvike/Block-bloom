@@ -1,0 +1,29 @@
+# Block Bloom
+
+A block puzzle game for the browser and phone home screen: drag pieces onto the board, fill whole rows or columns to clear them.
+
+- Three board sizes: Classic 8×8, Big 10×10, Giant 12×12
+- Scoring: +1 per block placed; line clears give `lines × 10 × lines`, multiplied by the streak; clearing the whole board gives a bonus of `N × N × 5`
+- Streak: each move that clears a line raises the multiplier; it ends after 3 pieces in a row clear nothing
+- Vibration (Android) and light haptics (iPhone, iOS 18+), can be turned off
+- English and Latvian
+- Works offline once installed
+
+## Install on a phone
+
+The game runs from GitHub Pages at `https://masvike.github.io/block-bloom/`.
+
+- **iPhone:** open the address in Safari → Share → Add to Home Screen
+- **Android:** open it in Chrome → ⋮ menu → Install app
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole game (HTML, CSS and JavaScript in one file) |
+| `manifest.webmanifest` | App name, colours and icons for "Add to Home Screen" |
+| `sw.js` | Service worker that caches the game for offline play |
+| `icon-*.png` | App icons |
+| `tools/build.py` | Adds the web-app tags to a plain game page |
+
+When you change `index.html`, also bump `VERSION` in `sw.js` so installed copies pick up the update.
