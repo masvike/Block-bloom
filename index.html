@@ -463,6 +463,25 @@ function setScore(v){score=v;const s=$('score');showScore();s.classList.remove('
   if(score>best){best=score;$('bestv').textContent=best;store.set('bb-best-'+N,best)}}
 
 let startBest=best;
+// ---------- saved games: every board size keeps its game between visits ----------
+function saveGames(){
+  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss};
+  try{store.set('bb-games',JSON.stringify(games))}catch(e){}
+}
+function loadGames(){
+  let o;try{o=JSON.parse(store.get('bb-games')||'{}')}catch(e){return}
+  const okColor=v=>v===null||(typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v));
+  const okShape=s=>Array.isArray(s)&&s.length&&s.every(q=>Array.isArray(q)&&q.length===2&&q.every(n=>Number.isInteger(n)&&n>=0&&n<5));
+  for(const m of Object.keys(MODES)){
+    const g=o&&o[m],n=MODES[m];
+    if(!g||!Array.isArray(g.grid)||g.grid.length!==n*n||!g.grid.every(okColor))continue;
+    if(!Array.isArray(g.pieces)||g.pieces.length!==3||!g.pieces.every(p=>p===null||(p&&okShape(p.s)&&okColor(p.k))))continue;
+    const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
+    games[m]={grid:g.grid,pieces:g.pieces,score:num(g.score),startBest:num(g.startBest),streak:num(g.streak),miss:Math.min(2,num(g.miss))};
+  }
+}
+addEventListener('pagehide',saveGames);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGames()});
 function start(){
   if(drag){clearPreview();ghost.innerHTML='';drag=null}
   grid=Array(N*N).fill(null);pieces=deal();score=0;
@@ -470,6 +489,7 @@ function start(){
   games[mode]={grid,pieces,score:0,startBest:best,streak,miss};
   cancelAnimationFrame(raf);shown=0;startBest=best;
   $('score').textContent=0;$('over').classList.remove('on');drawBoard();drawTray(true);
+  saveGames();
 }
 function setMode(m){
   if(!MODES[m])m='classic';
@@ -483,7 +503,7 @@ function setMode(m){
   if(g){grid=g.grid;pieces=g.pieces;score=g.score;startBest=g.startBest;streak=g.streak;miss=g.miss;showStreak();cancelAnimationFrame(raf);shown=score;$('score').textContent=score;$('over').classList.remove('on');drawBoard();drawTray(true);
     if(!pieces.some(p=>p&&canPlaceAnywhere(p.s)))afterTurn();}
   else start();
-  store.set('bb-mode',m);
+  store.set('bb-mode',m);saveGames();
   if(location.hash.slice(1)!==m)history.replaceState(null,'','#'+m);
 }
 
@@ -595,6 +615,7 @@ function place(i,R,c){
   showStreak(!!lines);
   setScore(score+gain);
   if(!lines)afterTurn();
+  saveGames();
 }
 
 function setScene(i){
@@ -608,7 +629,7 @@ function nextScene(){
   if(pieces)pieces.forEach(p=>{if(p)p.k=rnd(COLORS)});
   const recolor=g=>g&&g.grid.forEach((v,i)=>{if(v)g.grid[i]=rnd(COLORS)});
   Object.keys(games).forEach(m=>{if(m!==mode){recolor(games[m]);games[m].pieces.forEach(p=>{if(p)p.k=rnd(COLORS)})}});
-  grid.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});drawBoard();
+  grid.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});drawBoard();saveGames();
   drawTray();
   $('toastv').textContent=SCENES[sceneI][lang];
   const t=$('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);
@@ -629,6 +650,7 @@ function afterTurn(){
   const fresh=pieces.every(p=>!p);
   if(fresh)pieces=deal();
   drawTray(fresh);
+  saveGames();
   if(!pieces.some(p=>p&&canPlaceAnywhere(p.s))){
     const g0=grid;setTimeout(()=>{
       if(g0!==grid)return;
@@ -668,6 +690,7 @@ document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.c
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
 if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
 setScene(+store.get('bb-scene')||0);
+loadGames();
 applyLang();
 setMode(MODES[location.hash.slice(1)]?location.hash.slice(1):(store.get('bb-mode')||'classic'));
 }
