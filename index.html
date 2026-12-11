@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Block Bloom">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Block Bloom</title>
-<meta name="claude:search" content="Block Bloom, a block puzzle game in three board sizes (8×8, 10×10 and 12×12): drag three pieces at a time onto the board and fill full rows or columns to clear them and score points. Night-village theme: a starry sky with a moon, hills and little houses with lit windows, a small owl mascot, glossy bevelled candy-coloured blocks on a glowing glass board, a preview of which rows and columns will clear, sparkle bursts on line clears, a counting-up score with best score, and a game-over card. Interface in English or Latvian.">
+<meta name="claude:search" content="Block Bloom, a block puzzle game in three board sizes (8×8, 10×10 and 12×12): drag three pieces at a time onto the board and fill full rows or columns to clear them and score points. Night-village theme: a starry sky with a moon, hills and little houses with lit windows, a small owl mascot, glossy bevelled candy-coloured blocks on a glowing glass board, a preview of which rows and columns will clear, sparkle bursts on line clears, a counting-up score with best score, and a game-over card. Interface in English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -73,9 +73,9 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 #best svg{width:20px;height:20px}
 
 .scorebox{position:relative;text-align:center;line-height:1}
-#reset{position:absolute;left:0;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 10px 5px;font-size:14px;border-radius:14px;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
-#reset:active{transform:translateY(calc(-30% + 3px));box-shadow:0 1px 0 #252a66}
-#reset svg{width:22px;height:22px}#reset small{font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+#reset{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px 4px 10px;font-size:15px;border-radius:99px;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
+#reset:active{transform:translateY(2px);box-shadow:0 1px 0 #252a66}
+#reset svg{width:18px;height:18px;flex:none}#reset small{font-size:14px;font-weight:800;line-height:1;white-space:nowrap}
 #streak{position:absolute;right:0;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px 5px;border-radius:14px;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed266;color:#ffd6ea;font-size:14px;font-weight:800;line-height:1;opacity:0;transition:opacity .2s,transform .2s}
 #streak.on{opacity:1}
 #streak.up{animation:sup .4s ease-out}
@@ -113,7 +113,6 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 .modes button[aria-selected=true]{color:#3a1d00;background:linear-gradient(180deg,#ffe08a,var(--gold));box-shadow:0 3px 0 #b88a12}
 .modes button:active{transform:none}
 .hdr{display:flex;align-items:center;gap:8px}
-#lang{min-height:36px;min-width:44px;padding:2px 10px;font-size:14px;border-radius:99px;color:#fff;background:#0d103399;box-shadow:inset 0 0 0 2px #ffffff30}
 /* placement preview */
 .c.ok{background:color-mix(in srgb,var(--k),transparent 45%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k),#fff 40%)}
 .c.will{z-index:1;outline:2px solid #fff6d6;outline-offset:-2px;box-shadow:0 0 8px 1px #ffe8a3;animation:will .55s ease-in-out infinite alternate}
@@ -180,7 +179,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes cb{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90%)}}
 .owl-eye{animation:blink 5s infinite;transform-origin:center 50%;transform-box:fill-box}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@media (max-width:380px){#score{font-size:50px}h1{font-size:19px}.slot{height:100px}#tray{min-height:112px}}
+h1{white-space:nowrap;font-size:clamp(17px,5.4vw,22px)}.hdr{flex:none}
+@media (max-width:340px){#reset small{display:none}#reset{padding:4px 10px}}
+@media (max-width:420px){.brand>svg{display:none}}
+@media (max-width:380px){.brand svg{width:32px;height:32px}.brand{gap:6px}header{gap:6px}.hdr{gap:6px}#reset{padding:4px 10px 4px 8px;gap:4px}#reset small{font-size:13px}#best{padding:4px 10px 4px 6px;font-size:18px}#score{font-size:50px}h1{font-size:19px}.slot{height:100px}#tray{min-height:112px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 </style>
@@ -217,15 +219,14 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
       </svg>
       <h1>Block Bloom<small data-t="sub">Night village</small></h1>
     </div>
-    <div class="hdr"><button id="lang" aria-label="Language">LV</button><div id="best" data-tt="best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 4l4.5 8L21 8l-2 11H5z" fill="#ffc93c" stroke="#b88a12" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="bestv">0</span></div></div>
+    <div class="hdr"><button id="reset" aria-label="New game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small data-t="new">New game</small></button><div id="best" data-tt="best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 4l4.5 8L21 8l-2 11H5z" fill="#ffc93c" stroke="#b88a12" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="bestv">0</span></div></div>
   </header>
   <nav class="modes" role="tablist" aria-label="Board size">
     <button role="tab" data-m="classic"><span data-t="m8">Classic</span><small>8×8</small></button>
     <button role="tab" data-m="big"><span data-t="m10">Big</span><small>10×10</small></button>
     <button role="tab" data-m="giant"><span data-t="m12">Giant</span><small>12×12</small></button>
   </nav>
-  <div class="scorebox"><span data-t="pts">Score</span><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small data-t="new">New game</small></button>
-    <div id="score" aria-live="polite">0</div>
+  <div class="scorebox"><span data-t="pts">Score</span><div id="score" aria-live="polite">0</div>
     <div id="streak" aria-live="polite"><small data-t="streak">Streak</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff9ed2"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.2" fill="#ffd36b"/></svg><span id="streakv">×1</span></b><span class="d"><i></i><i></i><i></i></span></div></div>
   <div class="frame" id="frame">
     <div id="board">
@@ -261,17 +262,16 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 {
 const MODES={classic:8,big:10,giant:12};
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'},
- lv:{sub:'Nakts ciemats',pts:'Punkti',over:'Vairs nav vietas!',res:'Rezultāts',rec:'Jauns rekords!',bestl:'Labākais',again:'Spēlēt vēlreiz',hint:'Velc figūras uz laukuma. Pilna rinda vai kolonna pazūd.',new:'Sākt no jauna',best:'Labākais rezultāts',m8:'Klasiskais',m10:'Lielais',m12:'Milzu',newscene:'Jauna aina',streak:'Sērija',perfect:'Tīrs laukums!',piece:'Figūra',board:'Laukums',lang:'EN'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let lang=store.get('bb-lang')||((navigator.language||'').startsWith('lv')?'lv':'en');
+const lang='en';
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
 const SCENES=[
- {id:'night',k:['#ff7a7a','#ffd36b','#7ad7ff','#9b8cff','#7dea9b','#ff9ed2','#ffa95e'],en:'Night village',lv:'Nakts ciemats'},
- {id:'dawn',k:['#ff5e6c','#ff8a3d','#ffb347','#ffd166','#ff7a59','#e8556d','#ffa07a'],en:'Sunrise',lv:'Saullēkts'},
- {id:'spring',k:['#5fd068','#9be15d','#2ec4a6','#c6f36b','#7ee8a2','#3fb86b','#b8e994'],en:'Spring meadow',lv:'Pavasara pļava'},
- {id:'winter',k:['#e3f2ff','#a8d8ff','#6cb4ff','#3d8bfd','#b9c6ff','#8ee6f0','#5f7dff'],en:'Winter night',lv:'Ziemas nakts'},
- {id:'aurora',k:['#c04dff','#ff4fd8','#7b5cff','#00e5c3','#a66bff','#ff7ae0','#5ef0ff'],en:'Northern lights',lv:'Ziemeļblāzma'}];
+ {id:'night',k:['#ff7a7a','#ffd36b','#7ad7ff','#9b8cff','#7dea9b','#ff9ed2','#ffa95e'],en:'Night village'},
+ {id:'dawn',k:['#ff5e6c','#ff8a3d','#ffb347','#ffd166','#ff7a59','#e8556d','#ffa07a'],en:'Sunrise'},
+ {id:'spring',k:['#5fd068','#9be15d','#2ec4a6','#c6f36b','#7ee8a2','#3fb86b','#b8e994'],en:'Spring meadow'},
+ {id:'winter',k:['#e3f2ff','#a8d8ff','#6cb4ff','#3d8bfd','#b9c6ff','#8ee6f0','#5f7dff'],en:'Winter night'},
+ {id:'aurora',k:['#c04dff','#ff4fd8','#7b5cff','#00e5c3','#a66bff','#ff7ae0','#5ef0ff'],en:'Northern lights'}];
 let COLORS=SCENES[0].k,sceneI=0;
 const SHAPES=[
  [[0,0]],
@@ -306,7 +306,7 @@ function applyLang(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[lang][e.dataset.t]);
   document.querySelector('[data-t=sub]').textContent=SCENES[sceneI][lang];
-  $('best').title=T[lang].best;$('lang').textContent=T[lang].lang;
+  $('best').title=T[lang].best;
   boardEl.setAttribute('aria-label',T[lang].board+' '+N+'×'+N);
   if(pieces)drawTray();
 }
@@ -665,7 +665,6 @@ trayEl.addEventListener('contextmenu',e=>e.preventDefault());
 $('again').addEventListener('click',start);
 $('reset').addEventListener('click',start);
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
-$('lang').addEventListener('click',()=>{lang=lang==='en'?'lv':'en';store.set('bb-lang',lang);applyLang()});
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
 if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
 setScene(+store.get('bb-scene')||0);
