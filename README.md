@@ -4,6 +4,7 @@ A block puzzle game for the browser and phone home screen: drag pieces onto the 
 
 - Three board sizes: Classic 8×8, Big 10×10, Giant 12×12
 - Scoring: +1 per block placed; line clears give `lines × 10 × lines`, multiplied by the streak; clearing the whole board gives a bonus of `N × N × 5`
+- Scenes: every full board clear moves on to a new scene (Night village, Sunrise, Spring meadow, Winter night, Northern lights) with new sky, hills and block colours
 - Streak: each move that clears a line raises the multiplier; it ends after 3 pieces in a row clear nothing
 - Vibration (Android) and light haptics (iPhone, iOS 18+), can be turned off
 - English and Latvian
