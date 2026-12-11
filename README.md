@@ -7,7 +7,6 @@ A block puzzle game for the browser and phone home screen: drag pieces onto the 
 - Scenes: every full board clear moves on to a new scene (Night village, Sunrise, Spring meadow, Winter night, Northern lights) with new sky, hills and its own block colour family (candy, warm sunrise, greens, icy blues, neon violet)
 - Streak: each move that clears a line raises the multiplier; it ends after 3 pieces in a row clear nothing
 - Smart dealer: every new set of 3 pieces is checked by simulation before it is dealt. All 3 can always be placed in some order; on a crowded board the set can clear at least one line; when the whole board can be cleared with 3 pieces, that chance is offered about 3 times out of 4
-- Vibration (Android) and light haptics (iPhone, iOS 18+), can be turned off
 - English and Latvian
 - Works offline once installed
 

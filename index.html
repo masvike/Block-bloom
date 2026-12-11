@@ -73,6 +73,9 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 #best svg{width:20px;height:20px}
 
 .scorebox{position:relative;text-align:center;line-height:1}
+#reset{position:absolute;left:0;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 10px 5px;font-size:14px;border-radius:14px;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
+#reset:active{transform:translateY(calc(-30% + 3px));box-shadow:0 1px 0 #252a66}
+#reset svg{width:22px;height:22px}#reset small{font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 #streak{position:absolute;right:0;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px 5px;border-radius:14px;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed266;color:#ffd6ea;font-size:14px;font-weight:800;line-height:1;opacity:0;transition:opacity .2s,transform .2s}
 #streak.on{opacity:1}
 #streak.up{animation:sup .4s ease-out}
@@ -167,8 +170,6 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a12}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:14px;line-height:1.3}
 .btns{display:flex;gap:8px;flex:none}
-#vib{width:48px;padding:0;display:grid;place-items:center}#vib svg{width:24px;height:24px}
-#vib[aria-pressed=true] .no,#vib[aria-pressed=false] .w{display:none}
 .row button{flex:none;font-size:15px;padding:6px 14px;min-height:44px;background:linear-gradient(180deg,#5d64c8,#4248a0);color:#fff;box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
 #combo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:40px;font-weight:800;white-space:nowrap;color:var(--gold);text-shadow:0 3px 0 #8a5a00,0 0 20px #ffc93c88;pointer-events:none;opacity:0;z-index:7}
 #combo.on{animation:cb 0.9s ease-out}
@@ -223,7 +224,8 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     <button role="tab" data-m="big"><span data-t="m10">Big</span><small>10×10</small></button>
     <button role="tab" data-m="giant"><span data-t="m12">Giant</span><small>12×12</small></button>
   </nav>
-  <div class="scorebox"><span data-t="pts">Score</span><div id="score" aria-live="polite">0</div>
+  <div class="scorebox"><span data-t="pts">Score</span><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small data-t="new">New game</small></button>
+    <div id="score" aria-live="polite">0</div>
     <div id="streak" aria-live="polite"><small data-t="streak">Streak</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff9ed2"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.2" fill="#ffd36b"/></svg><span id="streakv">×1</span></b><span class="d"><i></i><i></i><i></i></span></div></div>
   <div class="frame" id="frame">
     <div id="board">
@@ -250,7 +252,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     </div>
   </div>
   <div id="tray"></div>
-  <div class="row"><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span><span class="btns"><button id="vib" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path class="w" d="M4 8v8M20 8v8M1 10v4M23 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M3 3l18 18" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="reset" data-t="new">New game</button></span></div>
+  <div class="row"><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span></div>
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
@@ -259,8 +261,8 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 {
 const MODES={classic:8,big:10,giant:12};
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',vibOn:'Vibration on',vibOff:'Vibration off',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'},
- lv:{sub:'Nakts ciemats',pts:'Punkti',over:'Vairs nav vietas!',res:'Rezultāts',rec:'Jauns rekords!',bestl:'Labākais',again:'Spēlēt vēlreiz',hint:'Velc figūras uz laukuma. Pilna rinda vai kolonna pazūd.',new:'Sākt no jauna',best:'Labākais rezultāts',m8:'Klasiskais',m10:'Lielais',m12:'Milzu',newscene:'Jauna aina',vibOn:'Vibrācija ieslēgta',vibOff:'Vibrācija izslēgta',streak:'Sērija',perfect:'Tīrs laukums!',piece:'Figūra',board:'Laukums',lang:'EN'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'},
+ lv:{sub:'Nakts ciemats',pts:'Punkti',over:'Vairs nav vietas!',res:'Rezultāts',rec:'Jauns rekords!',bestl:'Labākais',again:'Spēlēt vēlreiz',hint:'Velc figūras uz laukuma. Pilna rinda vai kolonna pazūd.',new:'Sākt no jauna',best:'Labākais rezultāts',m8:'Klasiskais',m10:'Lielais',m12:'Milzu',newscene:'Jauna aina',streak:'Sērija',perfect:'Tīrs laukums!',piece:'Figūra',board:'Laukums',lang:'EN'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get('bb-lang')||((navigator.language||'').startsWith('lv')?'lv':'en');
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
@@ -590,30 +592,11 @@ function place(i,R,c){
     const g0=grid;setTimeout(()=>{if(g0!==grid)return;full.forEach(j=>{if(!grid[j]){cells[j].className='c';cells[j].style.setProperty('--k','')}});afterTurn()},300);
   }
   else if(streak&&++miss>=3){streak=0;miss=0}
-  buzz(!lines?12:perfectHit?[40,40,60,40,90]:lines>1||streak>1?[25,35,25+Math.min(streak,5)*8]:28);
   showStreak(!!lines);
   setScore(score+gain);
   if(!lines)afterTurn();
 }
 
-// ---- haptics: navigator.vibrate (Android), iOS 18+ switch-click fallback ----
-let vibOn=store.get('bb-vib')!=='0';
-const canVib=typeof navigator.vibrate==='function';
-const isIOS=!canVib&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
-// iOS 18+: clicking the label of a <input type=checkbox switch> gives a light haptic tap
-function iosTap(){
-  const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
-  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
-  document.head.appendChild(l);l.click();document.head.removeChild(l);
-}
-function buzz(pat){
-  if(!vibOn)return;
-  try{
-    if(canVib){navigator.vibrate(pat);return}
-    if(isIOS){const a=[].concat(pat);iosTap();let t=0,n=1;for(let k=2;k<a.length&&n<3;k+=2){t+=a[k-2]+a[k-1];setTimeout(iosTap,t);n++}}
-  }catch(e){}
-}
-function showVib(){const b=$('vib');b.setAttribute('aria-pressed',vibOn);b.setAttribute('aria-label',T[lang][vibOn?'vibOn':'vibOff']);b.title=T[lang][vibOn?'vibOn':'vibOff']}
 function setScene(i){
   sceneI=(i%SCENES.length+SCENES.length)%SCENES.length;const sc=SCENES[sceneI];
   COLORS=sc.k;document.documentElement.dataset.scene=sc.id;
@@ -651,7 +634,7 @@ function afterTurn(){
       if(g0!==grid)return;
       $('final').textContent=score;$('overbest').textContent=best;
       $('rec').classList.toggle('on',score>startBest&&score>0);
-      buzz([120,60,200]);$('over').classList.add('on');$('again').focus({preventScroll:true});
+      $('over').classList.add('on');$('again').focus({preventScroll:true});
     },400);
   }
 }
@@ -682,9 +665,7 @@ trayEl.addEventListener('contextmenu',e=>e.preventDefault());
 $('again').addEventListener('click',start);
 $('reset').addEventListener('click',start);
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
-$('lang').addEventListener('click',()=>{lang=lang==='en'?'lv':'en';store.set('bb-lang',lang);applyLang();showVib()});
-$('vib').addEventListener('click',()=>{vibOn=!vibOn;store.set('bb-vib',vibOn?'1':'0');showVib();buzz(30)});
-showVib();
+$('lang').addEventListener('click',()=>{lang=lang==='en'?'lv':'en';store.set('bb-lang',lang);applyLang()});
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
 if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
 setScene(+store.get('bb-scene')||0);
