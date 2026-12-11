@@ -313,6 +313,125 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const size=s=>[Math.max(...s.map(p=>p[0]))+1,Math.max(...s.map(p=>p[1]))+1];
 const newPiece=()=>({s:rnd(SHAPES),k:rnd(COLORS)});
 
+// ---------- smart dealer ----------
+// Every new set of 3 pieces is checked by simulation: all 3 must be placeable in some order
+// (with line clears in between). On a crowded board it prefers sets that can clear lines,
+// and when the whole board can be cleared it usually offers that chance.
+const SMALL=SHAPES.filter(x=>x.length<=3);
+function simFits(g,s,r,c){for(const [y,x] of s){const R=r+y,C=c+x;if(R<0||C<0||R>=N||C>=N||g[R*N+C])return false}return true}
+function simPlace(g,s,r,c){
+  const h=g.slice();for(const [y,x] of s)h[(r+y)*N+c+x]=1;
+  const rows=new Set(),cols=new Set();for(const [y,x] of s){rows.add(r+y);cols.add(c+x)}
+  const clr=[];let lines=0;
+  rows.forEach(R=>{for(let x=0;x<N;x++)if(!h[R*N+x])return;lines++;for(let x=0;x<N;x++)clr.push(R*N+x)});
+  cols.forEach(C=>{for(let y=0;y<N;y++)if(!h[y*N+C])return;lines++;for(let y=0;y<N;y++)clr.push(y*N+C)});
+  for(const i of clr)h[i]=0;
+  return {h,lines,empty:lines>0&&!h.some(v=>v)};
+}
+// lines a placement would complete, without copying the board
+function linesIf(g,s,r,c){
+  const own=new Set(s.map(([y,x])=>(r+y)*N+c+x)),rows=new Set(s.map(q=>r+q[0])),cols=new Set(s.map(q=>c+q[1]));let n=0;
+  rows.forEach(R=>{for(let x=0;x<N;x++){const i=R*N+x;if(!g[i]&&!own.has(i))return}n++});
+  cols.forEach(C=>{for(let y=0;y<N;y++){const i=y*N+C;if(!g[i]&&!own.has(i))return}n++});
+  return n;
+}
+function spots(g,s,K){
+  const out=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(simFits(g,s,r,c))out.push({r,c,sc:linesIf(g,s,r,c)*100+Math.random()});
+  out.sort((a,b)=>b.sc-a.sc);
+  return (K?out.slice(0,K):out).map(o=>({t:simPlace(g,s,o.r,o.c)}));
+}
+// search: returns {ok, lines, perfect}; K limits branching (0 = all), budget caps work
+function evalSet(g,set,K,budget,quick){
+  const st={ok:false,lines:0,perfect:false,n:0,cut:false};
+  (function dfs(g,rest,lines,perf){
+    if(st.n++>budget){st.cut=true;return}
+    if(!rest.length){st.ok=true;if(lines>st.lines)st.lines=lines;if(perf)st.perfect=true;return}
+    const seen=new Set();
+    for(let i=0;i<rest.length;i++){
+      const key=JSON.stringify(rest[i]);if(seen.has(key))continue;seen.add(key);
+      const others=rest.filter((_,j)=>j!==i);
+      for(const sp of spots(g,rest[i],K)){
+        dfs(sp.t.h,others,lines+sp.t.lines,perf||sp.t.empty);
+        if(st.cut||(st.ok&&(quick||st.perfect&&st.lines>=3)))return;
+      }
+    }
+  })(g,set,0,false);
+  return st;
+}
+// build a set by chaining pieces that each complete a line on the board left by the previous one
+function chain(g){
+  const set=[];let h=g;
+  for(let k=0;k<3;k++){
+    const opts=[];
+    for(const s of SHAPES)for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(simFits(h,s,r,c)){const l=linesIf(h,s,r,c);if(l)opts.push({s,r,c,l})}
+    if(!opts.length)break;
+    const o=rnd(opts);set.push(o.s);
+    const t=simPlace(h,o.s,o.r,o.c);h=t.h;
+    if(t.empty)break;
+  }
+  while(set.length<3)set.push(rnd(SMALL));
+  return set;
+}
+// look for up to 3 pieces that, placed one after another, leave the board empty
+function perfectChain(g){
+  let n=0;
+  const dfs=(h,set)=>{
+    if(set.length===3||n++>120)return null;
+    const opts=[];
+    for(const s of SHAPES)for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(simFits(h,s,r,c)){const l=linesIf(h,s,r,c);if(l)opts.push({s,r,c,l})}
+    opts.sort((a,b)=>b.l-a.l||Math.random()-.5);
+    for(const o of opts.slice(0,14)){
+      const t=simPlace(h,o.s,o.r,o.c);
+      if(t.empty)return set.concat([o.s]);
+      const got=dfs(t.h,set.concat([o.s]));if(got)return got;
+    }
+    return null;
+  };
+  const got=dfs(g,[]);
+  if(!got)return null;
+  while(got.length<3)got.push(rnd(SMALL));
+  return got;
+}
+function deal(){
+  const g=Uint8Array.from(grid,v=>v?1:0),filled=g.reduce((a,v)=>a+v,0),f=filled/(N*N);
+  // candidate sets: random ones, small-piece ones, and ones built from pieces that clear a line right now
+  const clearers=SHAPES.filter(s=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(simFits(g,s,r,c)&&linesIf(g,s,r,c))return true;return false});
+  const cands=[];
+  // roomy board without a full-clear chance: any set fits, so a light check is enough
+  const roomy=f<.4&&filled>N*3;
+  const few=filled<=N*3,crowd=f>.45;
+  if(few){const pc=perfectChain(g);if(pc)cands.push(pc,pc.slice().reverse())}
+  if(few||crowd)for(let n=0;n<(few?14:6);n++)cands.push(chain(g));
+  for(let n=0;n<(roomy?10:24);n++)cands.push([rnd(SHAPES),rnd(SHAPES),rnd(SHAPES)]);
+  for(let n=0;n<(roomy?3:8);n++)cands.push([rnd(SHAPES),rnd(SMALL),rnd(SMALL)]);
+  if(clearers.length)for(let n=0;n<(roomy?5:10);n++)cands.push([rnd(clearers),rnd(clearers),rnd(SHAPES)]);
+  for(let n=0;n<4;n++)cands.push([rnd(SMALL),rnd(SMALL),rnd(SMALL)]);
+  cands.push([[[0,0]],[[0,0]],[[0,0]]]);
+  const scored=[];let spent=0;
+  for(const set of cands){
+    const light=roomy||spent>6000; // keep the whole deal fast on slow phones
+    let st=light?evalSet(g,set,3,200,true):evalSet(g,set,filled<=N*3?4:6,filled<=N*3?800:2500);
+    spent+=st.n;
+    if(!st.ok){st=evalSet(g,set,0,8000);spent+=st.n} // pruned search found nothing: look at every spot
+    if(!st.ok&&!st.cut)continue;        // provably unplaceable: never deal it
+    const size=set.reduce((a,x)=>a+x.length,0);
+    scored.push({set,st,v:(st.ok?0:-5000)+(st.perfect?500:0)+st.lines*(f>.45?60:25)+size*(f>.45?-2:1)+Math.random()*40});
+  }
+  let pick;
+  if(!scored.length)pick=cands[0]; // nothing fits: the game is truly over
+  else{
+    scored.sort((a,b)=>b.v-a.v);
+    const sure=scored.filter(x=>x.st.ok);if(sure.length)scored.splice(0,scored.length,...sure);
+    const perfect=scored.filter(x=>x.st.perfect),saves=scored.filter(x=>x.st.lines>0);
+    if(perfect.length&&Math.random()<.75)pick=perfect[0].set;           // offer a full board clear
+    else if(f>.45&&saves.length)pick=rnd(saves.slice(0,4)).set;          // crowded: always a way to clear
+    else if(Math.random()<.65)pick=rnd(scored.slice(0,5)).set;           // usually a good set
+    else pick=rnd(scored).set;                                           // sometimes any placeable set
+  }
+  return pick.sort(()=>Math.random()-.5).map(s=>({s,k:rnd(COLORS)}));
+}
+
 function fits(s,r,c){return s.every(([y,x])=>{const R=r+y,C=c+x;return R>=0&&C>=0&&R<N&&C<N&&!grid[R*N+C]})}
 function canPlaceAnywhere(s){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false}
 
@@ -344,7 +463,7 @@ function setScore(v){score=v;const s=$('score');showScore();s.classList.remove('
 let startBest=best;
 function start(){
   if(drag){clearPreview();ghost.innerHTML='';drag=null}
-  grid=Array(N*N).fill(null);pieces=[newPiece(),newPiece(),newPiece()];score=0;
+  grid=Array(N*N).fill(null);pieces=deal();score=0;
   streak=0;miss=0;showStreak();
   games[mode]={grid,pieces,score:0,startBest:best,streak,miss};
   cancelAnimationFrame(raf);shown=0;startBest=best;
@@ -522,7 +641,7 @@ function showStreak(up){
 }
 function afterTurn(){
   const fresh=pieces.every(p=>!p);
-  if(fresh)pieces=[newPiece(),newPiece(),newPiece()];
+  if(fresh)pieces=deal();
   drawTray(fresh);
   if(!pieces.some(p=>p&&canPlaceAnywhere(p.s))){
     const g0=grid;setTimeout(()=>{
@@ -564,6 +683,7 @@ $('lang').addEventListener('click',()=>{lang=lang==='en'?'lv':'en';store.set('bb
 $('vib').addEventListener('click',()=>{vibOn=!vibOn;store.set('bb-vib',vibOn?'1':'0');showVib();buzz(30)});
 showVib();
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
+if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
 setScene(+store.get('bb-scene')||0);
 applyLang();
 setMode(MODES[location.hash.slice(1)]?location.hash.slice(1):(store.get('bb-mode')||'classic'));
