@@ -258,7 +258,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     </div>
   </div>
   <div id="tray"></div>
-  <div class="row"><span><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span> <small class="ver">v18</small></span><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <div class="row"><span><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span> <small class="ver">v19</small></span><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
@@ -501,14 +501,12 @@ function makePuzzle(){
   // whatever is left over is already on the board. Placing the first two clears nothing; the last
   // one completes every target line at once and the board is empty.
   const mid=SHAPES.filter(x=>x.length>=2&&x.length<=5);
+  const big=SHAPES.filter(x=>{const [h,w]=size(x);return h===3&&w===3}); // 3x3 square and the big corners
   for(let tries=0;tries<500;tries++){
-    const last=rnd(mid),[h,w]=size(last),r0=Math.floor(Math.random()*(N-h+1)),c0=Math.floor(Math.random()*(N-w+1));
+    const last=rnd(big),r0=Math.floor(Math.random()*(N-2)),c0=Math.floor(Math.random()*(N-2));
     const lc=last.map(([y,x])=>[r0+y,c0+x]);
-    const cand=[...new Set(lc.map(q=>'r'+q[0])),...new Set(lc.map(q=>'c'+q[1]))];
-    // pick 2-4 lines that together cover every cell of the last piece
-    const k=2+Math.floor(Math.random()*Math.min(3,cand.length-1));
-    const lines=cand.sort(()=>Math.random()-.5).slice(0,k);
-    if(lines.length<2)continue;
+    // the last piece completes its 3 rows and its 3 columns at once
+    const lines=[0,1,2].flatMap(d=>['r'+(r0+d),'c'+(c0+d)]);
     const inL=(r,c)=>lines.includes('r'+r)||lines.includes('c'+c);
     if(!lc.every(([r,c])=>inL(r,c)))continue;
     const U=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(inL(r,c))U.add(r*N+c);
