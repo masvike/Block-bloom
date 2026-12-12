@@ -266,7 +266,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 {
 const MODES={classic:8,big:10,giant:12};
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',pzs:'Puzzle start',pzt:'Clear the whole board!',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const lang='en';
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
@@ -492,14 +492,44 @@ function loadGames(){
 }
 addEventListener('pagehide',saveGames);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGames()});
-function start(){
+// ---------- puzzle start: a few blocks already on the board, and the 3 pieces dealt can clear all of it ----------
+const PUZZLE_CHANCE=.35;
+function makePuzzle(){
+  const mid=SHAPES.filter(x=>x.length>=2&&x.length<=5);
+  for(let tries=0;tries<400;tries++){
+    // 2 or 3 parallel target lines (all rows or all columns): clearing one never touches the others,
+    // so the 3 pieces empty the board in any order
+    const t0=Math.random()<.5?'r':'c',lines=[];const k=Math.random()<.5?2:3;
+    while(lines.length<k){const i=Math.floor(Math.random()*N);if(!lines.some(x=>x[1]===i))lines.push([t0,i])}
+    const U=new Set();lines.forEach(([t,i])=>{for(let j=0;j<N;j++)U.add(t==='r'?i*N+j:j*N+i)});
+    const used=new Set(),set=[],at=[];
+    for(let n=0;n<3;n++){
+      const s=rnd(mid),spots=[];
+      for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cs=s.map(([y,x])=>r+y<N&&c+x<N?(r+y)*N+c+x:-1);if(cs.every(i=>i>=0&&U.has(i)&&!used.has(i)))spots.push(cs)}
+      if(!spots.length)break;
+      const sp=rnd(spots);sp.forEach(i=>used.add(i));set.push(s);at.push(sp[0]);
+    }
+    if(set.length<3)continue;
+    // every target line needs a piece cell in it, or it would already be full
+    if(!lines.every(([t,i])=>{for(let j=0;j<N;j++)if(used.has(t==='r'?i*N+j:j*N+i))return true;return false}))continue;
+    const g=new Uint8Array(N*N);U.forEach(i=>{if(!used.has(i))g[i]=1});
+    if(g.reduce((a,v)=>a+v,0)<4)continue;
+    return {g,set,at};
+  }
+  return null;
+}
+function start(fresh){
   if(drag){clearPreview();ghost.innerHTML='';drag=null}
-  grid=Array(N*N).fill(null);pieces=deal();score=0;
+  const pz=fresh!==false&&Math.random()<PUZZLE_CHANCE?makePuzzle():null;
+  grid=Array(N*N).fill(null);score=0;
+  if(pz){pz.g.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});pieces=pz.set.sort(()=>Math.random()-.5).map(s=>({s,k:rnd(COLORS)}))}
+  else pieces=deal();
   streak=0;miss=0;showStreak();
   games[mode]={grid,pieces,score:0,startBest:best,streak,miss};
   cancelAnimationFrame(raf);shown=0;startBest=best;
   $('score').textContent=0;$('over').classList.remove('on');drawBoard();drawTray(true);
   saveGames();
+  if(pz)setTimeout(()=>{$('toastv').textContent=T[lang].pzt;$('toast').querySelector('small').textContent=T[lang].pzs;const t=$('toast');t.classList.add('on');setTimeout(()=>{t.classList.remove('on');t.querySelector('small').textContent=T[lang].newscene},2600)},350);
 }
 function setMode(m){
   if(!MODES[m])m='classic';
@@ -731,7 +761,7 @@ document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.c
 $('snd').addEventListener('click',()=>{sndOn=!sndOn;store.set('bb-snd',sndOn?'1':'0');showSnd();if(sndOn)sfx.place()});
 showSnd();
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
-if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
+if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start,makePuzzle};
 setScene(+store.get('bb-scene')||0);
 loadGames();
 applyLang();
