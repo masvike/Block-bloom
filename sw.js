@@ -1,5 +1,5 @@
 // Block Bloom offline cache. Bump VERSION when publishing a new build.
-const VERSION = 'bb-v11';
+const VERSION = 'bb-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

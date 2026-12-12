@@ -56,14 +56,6 @@ body{margin:0;background:var(--sky2);color:var(--ink);font:16px/1.5 "Baloo 2",sy
 #petals{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 #petals i{position:absolute;top:-30px;width:var(--z);height:calc(var(--z)*.7);border-radius:60% 0 60% 0;background:var(--k);opacity:.95;animation:fall var(--t) linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.2}}
-#ht{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b0d2ae6}
-#ht[hidden]{display:none}
-.ht{display:flex;flex-direction:column;gap:12px;text-align:start;width:min(340px,100%);animation:none}
-.ht b{font-size:24px}.htn{margin:0;color:var(--soft);font-size:15px}
-.hrow{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 14px;border-radius:14px;background:#0d103399;font-size:17px;font-weight:800}
-.hrow input{width:52px;height:30px}
-.hpad{display:grid;place-items:center;min-height:64px;border-radius:14px;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed266;font-weight:800;touch-action:none}
-#htinfo{margin:0;font-size:12px;line-height:1.4;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-10px);z-index:21;padding:10px 20px;border-radius:18px;background:#0d1033dd;box-shadow:0 0 0 2px #ff9ed2aa,0 10px 30px #0008;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:nowrap}
 #toast small{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ffd6ea}
 #toast b{font-size:24px}
@@ -123,9 +115,11 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 .hdr{display:flex;align-items:center;gap:8px}
 /* placement preview */
 .c.ok{background:color-mix(in srgb,var(--k),transparent 45%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k),#fff 40%)}
-.c.will{z-index:1;outline:2px solid #fff6d6;outline-offset:-2px;box-shadow:0 0 8px 1px #ffe8a3;animation:will .55s ease-in-out infinite alternate}
-.c.will:not(.b){background:color-mix(in srgb,var(--k,#ffc93c),#fff 35%)}
-@keyframes will{from{transform:scale(1)}to{transform:scale(.92)}}
+.c.will{z-index:1;background:linear-gradient(180deg,color-mix(in srgb,var(--wk),#fff 45%) 0%,var(--wk) 46%,color-mix(in srgb,var(--wk),#000 12%) 100%);
+ box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--wk),#000 35%),inset 0 2px 0 color-mix(in srgb,var(--wk),#fff 65%),0 0 10px 2px color-mix(in srgb,var(--wk),#fff 30%);
+ animation:will .42s ease-in-out infinite alternate;animation-delay:var(--wd,0s)}
+.c.will::after{content:"";position:absolute;left:16%;top:12%;width:36%;height:20%;border-radius:99px;background:linear-gradient(90deg,#fffd,#fff4);transform:rotate(-8deg)}
+@keyframes will{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.06)}}
 
 .c.clr{animation:clr .3s ease-in forwards;z-index:2}
 @keyframes clr{0%{filter:brightness(2.2)}40%{transform:scale(1.12);filter:brightness(2.2)}100%{transform:scale(.1) rotate(25deg);opacity:0}}
@@ -267,17 +261,6 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
-<div id="ht" hidden>
-  <div class="card ht">
-    <b>Vibration test</b>
-    <p class="htn">Try each one and note which ones you feel.</p>
-    <label class="hrow"><span>1. Tap this switch</span><input type="checkbox" switch id="htsw"></label>
-    <button id="ht2">2. Tap here (button)</button>
-    <div id="ht3" class="hpad">3. Tap and lift here</div>
-    <pre id="htinfo"></pre>
-    <button id="htclose">Close</button>
-  </div>
-</div>
 <div id="toast" role="status"><small data-t="newscene">New scene</small><b id="toastv"></b></div>
 <script>
 {
@@ -571,7 +554,7 @@ function frame(){
   if(ok){
     drag.pos={R,c};
     s.forEach(([y,x])=>{const i=(R+y)*N+c+x;cells[i].style.setProperty('--k',p.k);cells[i].classList.add('ok');preview.push(i)});
-    wouldClear(s,R,c).forEach(i=>{cells[i].classList.add('will');if(!preview.includes(i))preview.push(i)});
+    wouldClear(s,R,c).forEach(i=>{const d=cells[i];d.style.setProperty('--wk',p.k);d.style.setProperty('--wd',(-(((i%N)+Math.floor(i/N))%6)*.07).toFixed(2)+'s');d.classList.add('will');if(!preview.includes(i))preview.push(i)});
   }
 }
 
@@ -636,33 +619,9 @@ function place(i,R,c){
   showStreak(!!lines);
   setScore(score+gain);
   if(lines){if(perfectHit)sfx.perfect();else sfx.clear(lines,streak)}else sfx.place();
-  if(!lines)buzz(14,1);else if(perfectHit)buzz([40,40,60,40,90],3);else buzz(lines>1||streak>1?[25,35,25+Math.min(streak,5)*8]:30,lines>1||streak>1?2:1);
   if(!lines)afterTurn();
   saveGames();
 }
-
-// ---------- vibration: always on, independent of sound ----------
-// Android: navigator.vibrate. iPhone (iOS 18+): clicking the label of an <input type=checkbox switch>
-// gives a haptic tap, but only inside a touchend; so taps are queued and fired on the finger lift.
-const canVib=typeof navigator.vibrate==='function';
-const isIOS=!canVib&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
-let iosTaps=0;
-function iosTap(){
-  try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
-  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
-  document.head.appendChild(l);l.click();l.remove()}catch(e){}
-}
-function buzz(pat,taps){
-  try{if(canVib)navigator.vibrate(pat);else if(isIOS)iosTaps=Math.max(iosTaps,taps||1)}catch(e){}
-}
-function flushTaps(){
-  if(!iosTaps)return;const n=iosTaps;iosTaps=0;
-  iosTap();for(let k=1;k<n;k++)setTimeout(iosTap,k*120);
-}
-// the tray is redrawn when a piece lands, so the touched element leaves the page and its
-// touchend no longer reaches window: listen on that element itself as well
-addEventListener('touchend',flushTaps,{capture:true,passive:true});
-document.addEventListener('touchstart',e=>{if(isIOS&&e.target)e.target.addEventListener('touchend',flushTaps,{once:true,passive:true})},{capture:true,passive:true});
 
 // ---------- sound: tiny synth with Web Audio, no files ----------
 let actx=null,master=null,sndOn=store.get('bb-snd')!=='0';
@@ -731,7 +690,7 @@ function afterTurn(){
       if(g0!==grid)return;
       $('final').textContent=score;$('overbest').textContent=best;
       $('rec').classList.toggle('on',score>startBest&&score>0);
-      sfx.over();buzz([120,60,200],1);$('over').classList.add('on');$('again').focus({preventScroll:true});
+      sfx.over();$('over').classList.add('on');$('again').focus({preventScroll:true});
     },400);
   }
 }
@@ -769,20 +728,7 @@ if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get p
 setScene(+store.get('bb-scene')||0);
 loadGames();
 applyLang();
-// vibration test page: open the game with #haptic-test at the end of the address
-const BUILD='v10';
-function hapticTest(){
-  const ht=$('ht');ht.hidden=false;
-  const ua=navigator.userAgent,ios=(ua.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
-  $('htinfo').textContent=['Game build: '+BUILD,'iOS: '+(ios||'not iPhone'),'Home screen app: '+(navigator.standalone||matchMedia('(display-mode: standalone)').matches?'yes':'no'),'navigator.vibrate: '+(canVib?'yes':'no'),'Switch input support: '+(()=>{const i=document.createElement('input');i.setAttribute('switch','');return 'switch' in i?'yes':'unknown'})()].join('\n');
-  $('ht2').onclick=()=>{if(canVib)navigator.vibrate(40);else iosTap()};
-  $('ht3').addEventListener('touchend',()=>{if(canVib)navigator.vibrate(40);else iosTap()});
-  $('htclose').onclick=()=>{ht.hidden=true;history.replaceState(null,'','#'+mode)};
-}
-const wantTest=location.hash==='#haptic-test';
 setMode(MODES[location.hash.slice(1)]?location.hash.slice(1):(store.get('bb-mode')||'classic'));
-if(wantTest)hapticTest();
-addEventListener('hashchange',()=>{if(location.hash==='#haptic-test')hapticTest()});
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
