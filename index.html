@@ -266,7 +266,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 {
 const MODES={classic:8,big:10,giant:12};
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',pzs:'Puzzle start',pzt:'Clear the whole board!',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',pzs:'Puzzle start',pzt:'Clear it all in one go!',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const lang='en';
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
@@ -495,26 +495,39 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGames()
 // ---------- puzzle start: a few blocks already on the board, and the 3 pieces dealt can clear all of it ----------
 const PUZZLE_CHANCE=.35;
 function makePuzzle(){
+  // The last piece is chosen first: the target lines are rows/columns through its cells, so every
+  // target line is missing one of its cells. The other two pieces fill the rest of those lines, and
+  // whatever is left over is already on the board. Placing the first two clears nothing; the last
+  // one completes every target line at once and the board is empty.
   const mid=SHAPES.filter(x=>x.length>=2&&x.length<=5);
-  for(let tries=0;tries<400;tries++){
-    // 2 or 3 parallel target lines (all rows or all columns): clearing one never touches the others,
-    // so the 3 pieces empty the board in any order
-    const t0=Math.random()<.5?'r':'c',lines=[];const k=Math.random()<.5?2:3;
-    while(lines.length<k){const i=Math.floor(Math.random()*N);if(!lines.some(x=>x[1]===i))lines.push([t0,i])}
-    const U=new Set();lines.forEach(([t,i])=>{for(let j=0;j<N;j++)U.add(t==='r'?i*N+j:j*N+i)});
-    const used=new Set(),set=[],at=[];
-    for(let n=0;n<3;n++){
+  for(let tries=0;tries<500;tries++){
+    const last=rnd(mid),[h,w]=size(last),r0=Math.floor(Math.random()*(N-h+1)),c0=Math.floor(Math.random()*(N-w+1));
+    const lc=last.map(([y,x])=>[r0+y,c0+x]);
+    const cand=[...new Set(lc.map(q=>'r'+q[0])),...new Set(lc.map(q=>'c'+q[1]))];
+    // pick 2-4 lines that together cover every cell of the last piece
+    const k=2+Math.floor(Math.random()*Math.min(3,cand.length-1));
+    const lines=cand.sort(()=>Math.random()-.5).slice(0,k);
+    if(lines.length<2)continue;
+    const inL=(r,c)=>lines.includes('r'+r)||lines.includes('c'+c);
+    if(!lc.every(([r,c])=>inL(r,c)))continue;
+    const U=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(inL(r,c))U.add(r*N+c);
+    const used=new Set(lc.map(([r,c])=>r*N+c)),set=[],at=[];
+    for(let n=0;n<2;n++){
       const s=rnd(mid),spots=[];
       for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cs=s.map(([y,x])=>r+y<N&&c+x<N?(r+y)*N+c+x:-1);if(cs.every(i=>i>=0&&U.has(i)&&!used.has(i)))spots.push(cs)}
       if(!spots.length)break;
-      const sp=rnd(spots);sp.forEach(i=>used.add(i));set.push(s);at.push(sp[0]);
+      const sp=rnd(spots);sp.forEach(i=>used.add(i));set.push(s);at.push(sp);
     }
-    if(set.length<3)continue;
-    // every target line needs a piece cell in it, or it would already be full
-    if(!lines.every(([t,i])=>{for(let j=0;j<N;j++)if(used.has(t==='r'?i*N+j:j*N+i))return true;return false}))continue;
+    if(set.length<2)continue;
     const g=new Uint8Array(N*N);U.forEach(i=>{if(!used.has(i))g[i]=1});
     if(g.reduce((a,v)=>a+v,0)<4)continue;
-    return {g,set,at};
+    // check the intended order: no clear after pieces 1 and 2, everything gone after piece 3
+    const full=h=>{for(let r=0;r<N;r++){let f=1;for(let c=0;c<N;c++)if(!h[r*N+c]){f=0;break}if(f)return true}for(let c=0;c<N;c++){let f=1;for(let r=0;r<N;r++)if(!h[r*N+c]){f=0;break}if(f)return true}return false};
+    if(full(g))continue;
+    const h1=g.slice();at[0].forEach(i=>h1[i]=1);if(full(h1))continue;
+    const h2=h1.slice();at[1].forEach(i=>h2[i]=1);if(full(h2))continue;
+    set.push(last);at.push(lc.map(([r,c])=>r*N+c));
+    return {g,set,at,lines:lines.length};
   }
   return null;
 }
