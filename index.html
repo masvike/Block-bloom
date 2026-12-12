@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Block Bloom">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Block Bloom</title>
-<meta name="claude:search" content="Block Bloom, a block puzzle game in three board sizes (8×8, 10×10 and 12×12): drag three pieces at a time onto the board and fill full rows or columns to clear them and score points. Night-village theme: a starry sky with a moon, hills and little houses with lit windows, a small owl mascot, glossy bevelled candy-coloured blocks on a glowing glass board, a preview of which rows and columns will clear, sparkle bursts on line clears, a counting-up score with best score, and a game-over card. Interface in English.">
+<meta name="claude:search" content="Block Bloom, a block puzzle game in three board sizes (8×8, 10×10 and 12×12): drag three pieces at a time onto the board and fill full rows or columns to clear them; each cleared block scores 10 points, with bonuses for big clears, streaks and clearing the whole board. Night-village theme: a starry sky with a moon, hills and little houses with lit windows, a small owl mascot, glossy bevelled candy-coloured blocks on a glowing glass board, a preview of which rows and columns will clear, sparkle bursts on line clears, a counting-up score with best score, and a game-over card. Interface in English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -592,7 +592,7 @@ function place(i,R,c){
   if(!p||!fits(p.s,R,c)){drawTray();return}
   p.s.forEach(([y,x])=>grid[(R+y)*N+c+x]=p.k);
   pieces[i]=null;
-  let gain=p.s.length,perfectHit=false;
+  let gain=0,perfectHit=false; // no points for placing, only for clearing
   const full=new Set();let lines=0;
   for(let r=0;r<N;r++){let f=true;for(let x=0;x<N;x++)if(!grid[r*N+x])f=false;if(f){lines++;for(let x=0;x<N;x++)full.add(r*N+x)}}
   for(let x=0;x<N;x++){let f=true;for(let r=0;r<N;r++)if(!grid[r*N+x])f=false;if(f){lines++;for(let r=0;r<N;r++)full.add(r*N+x)}}
@@ -600,12 +600,13 @@ function place(i,R,c){
   p.s.forEach(([y,x])=>cells[(R+y)*N+c+x].classList.add('place'));
   if(lines){
     streak++;miss=0;
-    const lp=lines*10*lines*streak;
+    // 10 points per block in each cleared line; extra bonus for 5 lines (+200) and 6+ (+300); times the streak
+    const lp=(lines*N*10+(lines>=6?300:lines===5?200:0))*streak;
     gain+=lp;
     full.forEach(j=>cells[j].classList.add('clr'));
     burst(full);
     full.forEach(j=>grid[j]=null);
-    const perfect=grid.every(v=>!v),bonus=perfect?N*N*5:0;perfectHit=perfect;
+    const perfect=grid.every(v=>!v),bonus=perfect?Math.round(360*N*N/64/10)*10:0;perfectHit=perfect;
     gain+=bonus;
     const cb=$('combo');cb.classList.toggle('big',perfect);
     cb.innerHTML=(lines>1?`×${lines}! `:'')+`+${lp}`+(streak>1?`<small>${T[lang].streak} ×${streak}</small>`:'')+(perfect?`<small>${T[lang].perfect} +${bonus}</small>`:'');
