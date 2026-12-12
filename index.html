@@ -60,6 +60,14 @@ body{margin:0;background:var(--sky2);color:var(--ink);font:16px/1.5 "Baloo 2",sy
 #toast small{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ffd6ea}
 #toast b{font-size:24px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#scene .wins rect{fill:#ffffff16;transition:fill .6s}
+#scene.b1 .w1,#scene.b2 .w2,#scene.b3 .w3{fill:var(--win)}
+#scene .vi{display:none}
+#scene.b4 .i4,#scene.b5 .i5,#scene.b6 .i6,#scene.b7 .i7,#scene.b8 .i8,#scene.b9 .i9,#scene.b10 .i10{display:block}
+.flies{position:absolute;left:0;right:0;bottom:4vh;height:22vh;background-image:radial-gradient(3px 3px at 12% 40%,#fff6a8,transparent),radial-gradient(3px 3px at 33% 70%,#fff6a8,transparent),radial-gradient(2.5px 2.5px at 58% 30%,#fff6a8,transparent),radial-gradient(3px 3px at 76% 60%,#fff6a8,transparent),radial-gradient(2.5px 2.5px at 90% 35%,#fff6a8,transparent);animation:fly 4s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(0,0);opacity:.4}50%{opacity:1}100%{transform:translate(8px,-10px);opacity:.6}}
+.shoot{position:absolute;top:12%;left:10%;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(-18deg);opacity:0;animation:shoot 7s ease-in infinite}
+@keyframes shoot{0%,86%{opacity:0;transform:translate(0,0) rotate(-18deg)}88%{opacity:1}100%{opacity:0;transform:translate(260px,-80px) rotate(-18deg)}}
 #scene svg{position:absolute;left:0;bottom:0;width:100%;height:34vh;min-height:180px}
 
 /* ---------- layout ---------- */
@@ -169,6 +177,33 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 button{font:inherit;font-weight:800;font-size:18px;color:#3a1d00;background:linear-gradient(180deg,#ffe08a,var(--gold));border:0;border-radius:14px;padding:10px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #b88a12,0 8px 16px #0006;transition:transform .1s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a12}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row .btns{display:flex;gap:6px;flex:none}
+#flw{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 12px 4px 8px;font-size:16px;color:#fff;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed288;border-radius:99px}
+#flw svg{width:20px;height:20px}#flw.pop{animation:pl .5s ease-out}
+#flw i{font-style:normal;font-size:12px;color:#ffd6ea;margin-left:2px}
+#undo{width:48px;min-height:44px;padding:0;display:grid;place-items:center;position:relative;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
+#undo svg{width:22px;height:22px}#undo:disabled{opacity:.4;cursor:default}
+#undo small{position:absolute;right:-4px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--gold);color:#3a1d00;font-size:11px;line-height:18px}
+#prog{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;background:#0b0d2ae8}
+#prog[hidden]{display:none}
+#prog .card{width:min(420px,100%);text-align:start;padding:18px 16px 16px;animation:none;margin:auto 0}
+#prog h2{margin:0 0 4px;font-size:22px;line-height:1.1}
+#prog h3{margin:16px 0 8px;font-size:16px;color:#ffd6ea}
+#prog .meta{color:var(--soft);font-size:14px}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#0d103399}
+.goal .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}
+.goal .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff9ed2,#ffd36b)}
+.goal.done{box-shadow:inset 0 0 0 2px #7dea9b88}.goal.done b{color:#7dea9b}
+.goal span{font-size:15px}.goal b{font-size:13px;color:#ffd6ea;white-space:nowrap}
+.vil{display:grid;gap:6px}
+.vil div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#0d103366;font-size:15px}
+.vil div.got{color:var(--soft)}.vil div.got b{color:#7dea9b}
+.vil button{font-size:14px;padding:4px 12px;min-height:40px}
+.vil button:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stats div{padding:8px 10px;border-radius:12px;background:#0d103399;font-size:13px;color:var(--soft);line-height:1.2}
+.stats b{display:block;font-size:20px;color:#fff}
+#prog .close{width:100%;margin-top:14px}
 .row button#snd{flex:none;width:48px;min-height:44px;padding:0;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
 #snd svg{width:24px;height:24px}#snd[aria-pressed=true] .no,#snd[aria-pressed=false] .w{display:none}
 .ver{opacity:.45;font-size:11px;white-space:nowrap}
@@ -204,11 +239,16 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
       <path d="M160 152v-18l11-10 11 10v18z"/>
       <path d="M100 160l8-30 8 30z"/><path d="M226 158l9-34 9 34z"/><path d="M370 160l7-26 7 26z"/>
     </g>
-    <g style="fill:var(--win)"><rect x="47" y="132" width="5" height="6" rx="1"/><rect x="309" y="126" width="6" height="7" rx="1"/><rect x="321" y="134" width="5" height="6" rx="1" opacity=".7"/><rect x="168" y="138" width="5" height="5" rx="1"/><rect x="341" y="136" width="4" height="5" rx="1" opacity=".8"/></g>
+    <g class="wins"><rect class="w1" x="47" y="132" width="5" height="6" rx="1"/><rect class="w2" x="309" y="126" width="6" height="7" rx="1"/><rect class="w2" x="321" y="134" width="5" height="6" rx="1"/><rect class="w3" x="168" y="138" width="5" height="5" rx="1"/><rect class="w3" x="341" y="136" width="4" height="5" rx="1"/></g>
+    <g class="vi i5"><path d="M92 158v-16M212 160v-16M362 156v-16" stroke="#2a2440" stroke-width="2"/><g style="fill:var(--win)"><circle cx="92" cy="141" r="3.2"/><circle cx="212" cy="143" r="3.2"/><circle cx="362" cy="139" r="3.2"/></g><g style="fill:var(--win)" opacity=".18"><circle cx="92" cy="141" r="9"/><circle cx="212" cy="143" r="9"/><circle cx="362" cy="139" r="9"/></g></g>
+    <g class="vi i9"><path d="M226 156v-20l13-11 13 11v20z" style="fill:var(--h3)"/><rect x="234" y="140" width="5" height="6" rx="1" style="fill:var(--win)"/><rect x="243" y="140" width="4" height="6" rx="1" style="fill:var(--win)" opacity=".8"/></g>
+    <g class="vi i7"><g transform="translate(316 100) scale(.42)"><ellipse cx="20" cy="24" rx="14" ry="14" fill="#e08a3c"/><path d="M8 14l4 6M32 14l-4 6" stroke="#e08a3c" stroke-width="5" stroke-linecap="round"/><ellipse cx="20" cy="29" rx="8" ry="8" fill="#ffd3a1"/><circle cx="14" cy="21" r="5.5" fill="#fff"/><circle cx="26" cy="21" r="5.5" fill="#fff"/><circle cx="14" cy="21" r="2.6" fill="#1a1b40"/><circle cx="26" cy="21" r="2.6" fill="#1a1b40"/><path d="M18 25l2 3 2-3z" fill="#ffc93c"/></g></g>
     <path d="M0 172 Q120 156 220 170 T400 166 V200 H0Z" style="fill:var(--h4)"/>
+    <g class="vi i4"><g fill="#ff9ed2"><circle cx="24" cy="176" r="3"/><circle cx="70" cy="182" r="2.6"/><circle cx="132" cy="178" r="3"/><circle cx="262" cy="180" r="2.6"/><circle cx="318" cy="176" r="3"/></g><g fill="#ffe48a"><circle cx="48" cy="184" r="2.6"/><circle cx="184" cy="178" r="3"/><circle cx="296" cy="184" r="2.6"/><circle cx="386" cy="180" r="3"/></g><g fill="#c9a7ff"><circle cx="108" cy="186" r="2.6"/><circle cx="230" cy="186" r="2.6"/><circle cx="352" cy="186" r="2.6"/></g></g>
+    <g class="vi i6"><path d="M246 176q20-18 40 0" fill="none" stroke="#8a5a3c" stroke-width="3"/><path d="M250 172v5M258 166v10M266 164v12M274 166v10M282 172v5" stroke="#8a5a3c" stroke-width="1.6"/></g>
     <g class="x fl"><g fill="#ff9ed2"><circle cx="20" cy="168" r="3"/><circle cx="84" cy="176" r="2.5"/><circle cx="140" cy="170" r="3"/><circle cx="250" cy="174" r="2.5"/><circle cx="330" cy="170" r="3"/></g><g fill="#ffe48a"><circle cx="52" cy="178" r="2.5"/><circle cx="196" cy="172" r="3"/><circle cx="290" cy="178" r="2.5"/><circle cx="380" cy="174" r="3"/></g></g>
       </svg>
-  <div class="x aur"></div><div class="x snow"></div>
+  <div class="x aur"></div><div class="x snow"></div><div class="vi i8 flies"></div><div class="vi i10 shoot"></div>
 </div>
 <main>
   <header>
@@ -258,16 +298,27 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     </div>
   </div>
   <div id="tray"></div>
-  <div class="row"><span><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span> <small class="ver">v19</small></span><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <div class="row"><span><span data-t="hint">Fill a row or column to clear it.</span> <small class="ver">v21</small></span><span class="btns"><button id="flw" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff9ed2"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.2" fill="#ffd36b"/></svg><span id="flwv">0</span><i id="flwd"></i></button><button id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 7.5A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><small id="undov">1</small></button><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
+<div id="prog" hidden role="dialog" aria-label="Progress">
+  <div class="card">
+    <h2>Today</h2><div class="meta" id="pday"></div>
+    <div id="pgoals"></div>
+    <h3>Village</h3><div class="meta">Spend flowers to bring the village to life.</div>
+    <div class="vil" id="pvil"></div>
+    <h3>Stats</h3><div class="stats" id="pstats"></div>
+    <button class="close" id="pclose">Close</button>
+  </div>
+</div>
 <div id="toast" role="status"><small data-t="newscene">New scene</small><b id="toastv"></b></div>
 <script>
 {
 const MODES={classic:8,big:10,giant:12};
+const isMode=m=>typeof m==='string'&&Object.prototype.hasOwnProperty.call(MODES,m);
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Fill a row or column to clear it.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const lang='en';
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
@@ -476,7 +527,7 @@ function setScore(v){score=v;const s=$('score');showScore();s.classList.remove('
 let startBest=best;
 // ---------- saved games: every board size keeps its game between visits ----------
 function saveGames(){
-  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss};
+  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,uf,pzm};
   try{store.set('bb-games',JSON.stringify(games))}catch(e){}
 }
 function loadGames(){
@@ -488,7 +539,7 @@ function loadGames(){
     if(!g||!Array.isArray(g.grid)||g.grid.length!==n*n||!g.grid.every(okColor))continue;
     if(!Array.isArray(g.pieces)||g.pieces.length!==3||!g.pieces.every(p=>p===null||(p&&okShape(p.s)&&okColor(p.k))))continue;
     const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
-    games[m]={grid:g.grid,pieces:g.pieces,score:num(g.score),startBest:num(g.startBest),streak:num(g.streak),miss:Math.min(2,num(g.miss))};
+    games[m]={grid:g.grid,pieces:g.pieces,score:num(g.score),startBest:num(g.startBest),streak:num(g.streak),miss:Math.min(2,num(g.miss)),uf:!!g.uf,pzm:Math.min(3,num(g.pzm))};
   }
 }
 addEventListener('pagehide',saveGames);
@@ -530,28 +581,132 @@ function makePuzzle(){
   }
   return null;
 }
+// ---------- progress: flowers, daily goals, village, stats (kept on this device) ----------
+const VILLAGE=[['Light the first window',10],['Light the hill house',20],['Light the little houses',30],['Plant a flower garden',45],['Put up lanterns',60],['Build a bridge',80],['Invite an owl friend',100],['Bring fireflies',130],['Build a new cottage',160],['Wish on shooting stars',200]];
+const GOALS=[
+ {id:'l10',t:'Clear 10 lines',n:10,f:e=>e.lines},
+ {id:'l25',t:'Clear 25 lines',n:25,f:e=>e.lines},
+ {id:'m2',t:'Clear 2+ lines in one move, 3 times',n:3,f:e=>e.lines>=2?1:0},
+ {id:'m3',t:'Clear 3+ lines in one move',n:1,f:e=>e.lines>=3?1:0},
+ {id:'s3',t:'Reach a ×3 streak',n:3,max:1,f:e=>e.streak},
+ {id:'s5',t:'Reach a ×5 streak',n:5,max:1,f:e=>e.streak},
+ {id:'pf',t:'Clear the whole board',n:1,f:e=>e.perfect?1:0},
+ {id:'pz',t:'Solve a puzzle start',n:1,f:e=>e.puzzle?1:0},
+ {id:'p40',t:'Place 40 pieces',n:40,f:()=>1},
+ {id:'sc',t:'Score 3,000 in one game',n:3000,max:1,f:e=>e.score},
+ {id:'bg',t:'Clear 5 lines on Big',n:5,f:e=>e.mode==='big'?e.lines:0},
+ {id:'gi',t:'Clear 5 lines on Giant',n:5,f:e=>e.mode==='giant'?e.lines:0}];
+const GOAL_REWARD=20,ALL_GOALS_BONUS=20,UNDO_COST=15;
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+let prog={flowers:0,built:0,dayStreak:0,lastPlay:'',day:{date:'',goals:[],bonus:false},stats:{games:0,lines:0,perfects:0,puzzles:0,bestStreak:0,bestMove:0,pieces:0}};
+(function loadProg(){
+  try{const o=JSON.parse(store.get('bb-prog')||'null');if(!o||typeof o!=='object')return;
+    const n=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
+    prog.flowers=n(o.flowers);prog.built=Math.min(VILLAGE.length,n(o.built));prog.dayStreak=n(o.dayStreak);
+    prog.lastPlay=typeof o.lastPlay==='string'?o.lastPlay.slice(0,10):'';
+    if(o.stats)for(const k in prog.stats)prog.stats[k]=n(o.stats[k]);
+    if(o.day&&typeof o.day.date==='string'&&Array.isArray(o.day.goals))prog.day={date:o.day.date.slice(0,10),bonus:!!o.day.bonus,
+      goals:o.day.goals.filter(g=>g&&GOALS.some(x=>x.id===g.id)).slice(0,3).map(g=>({id:g.id,v:n(g.v),done:!!g.done}))};
+  }catch(e){}
+})();
+const saveProg=()=>store.set('bb-prog',JSON.stringify(prog));
+function ensureDay(){
+  const t=today();if(prog.day.date===t&&prog.day.goals.length===3)return;
+  let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;
+  const pool=GOALS.slice(),pick=[];
+  while(pick.length<3){h=(h*1103515245+12345)>>>0;const g=pool.splice(h%pool.length,1)[0];
+    if(pick.some(x=>x.id[0]===g.id[0]&&x.id!==g.id&&(g.id[0]==='l'||g.id[0]==='s')))continue;pick.push(g)}
+  prog.day={date:t,bonus:false,goals:pick.map(g=>({id:g.id,v:0,done:false}))};saveProg();
+}
+function addFlowers(n){
+  if(!n)return;prog.flowers+=n;$('flwv').textContent=prog.flowers;
+  const d=$('flwd');d.textContent='+'+n;const b=$('flw');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  clearTimeout(addFlowers.t);addFlowers.t=setTimeout(()=>{d.textContent=''},1600);
+}
+function track(e){
+  ensureDay();const st=prog.stats,t=today();
+  if(prog.lastPlay!==t){prog.dayStreak=prog.lastPlay===yesterday()?prog.dayStreak+1:1;prog.lastPlay=t;addFlowers(Math.min(prog.dayStreak,7)*5)} // daily gift: kept even if the move is undone
+  st.pieces++;st.lines+=e.lines;if(e.perfect)st.perfects++;if(e.puzzle)st.puzzles++;
+  st.bestStreak=Math.max(st.bestStreak,e.streak);st.bestMove=Math.max(st.bestMove,e.gain);
+  let got=e.lines+(e.perfect?10:0);
+  for(const g of prog.day.goals){if(g.done)continue;const def=GOALS.find(x=>x.id===g.id);const v=def.f(e);
+    g.v=def.max?Math.max(g.v,v):g.v+v;if(g.v>=def.n){g.v=def.n;g.done=true;got+=GOAL_REWARD}}
+  if(!prog.day.bonus&&prog.day.goals.every(g=>g.done)){prog.day.bonus=true;got+=ALL_GOALS_BONUS}
+  addFlowers(got);saveProg();
+  return got; // everything this move earned, so undo can take it back
+}
+function applyVillage(){const sc=$('scene');for(let k=1;k<=VILLAGE.length;k++)sc.classList.toggle('b'+k,k<=prog.built)}
+const fmt=n=>n.toLocaleString('en-US');
+function renderProg(){
+  ensureDay();
+  $('pday').textContent=(prog.dayStreak>1?prog.dayStreak+' days in a row · ':'')+'Each goal gives '+GOAL_REWARD+' flowers, all three '+ALL_GOALS_BONUS+' more';
+  $('pgoals').innerHTML=prog.day.goals.map(g=>{const d=GOALS.find(x=>x.id===g.id);const pc=Math.round(100*Math.min(g.v,d.n)/d.n);
+    return `<div class="goal${g.done?' done':''}"><span>${d.t}</span><b>${g.done?'Done':(d.n>1?fmt(Math.min(g.v,d.n))+' / '+fmt(d.n):'+'+GOAL_REWARD)}</b><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
+  $('pvil').innerHTML=VILLAGE.map(([name,cost],k)=>k<prog.built?`<div class="got"><span>${name}</span><b>Built</b></div>`:
+    k===prog.built?`<div><span>${name}</span><button data-build="${k}"${prog.flowers<cost?' disabled':''}>Build · ${cost}</button></div>`:
+    k===prog.built+1?`<div class="got"><span>${name}</span><span>${cost}</span></div>`:'').join('');
+  const st=prog.stats,bests=[8,10,12].map(n=>fmt(+store.get('bb-best-'+n)||0));
+  $('pstats').innerHTML=[['Games',st.games],['Pieces placed',st.pieces],['Lines cleared',st.lines],['Board clears',st.perfects],['Puzzles solved',st.puzzles],['Best streak','×'+st.bestStreak],['Best move',fmt(st.bestMove)],['Flowers',fmt(prog.flowers)],['Best Classic',bests[0]],['Best Big',bests[1]],['Best Giant',bests[2]],['Day streak',prog.dayStreak]]
+    .map(([k,v])=>`<div><b>${typeof v==='number'?fmt(v):v}</b>${k}</div>`).join('');
+}
+$('flw').addEventListener('click',()=>{renderProg();$('prog').hidden=false;$('pclose').focus({preventScroll:true})});
+$('pclose').addEventListener('click',()=>{$('prog').hidden=true});
+$('prog').addEventListener('click',e=>{
+  if(e.target.id==='prog'){$('prog').hidden=true;return}
+  const b=e.target.closest('[data-build]');if(!b)return;
+  const k=+b.dataset.build,cost=VILLAGE[k][1];
+  if(k!==prog.built||prog.flowers<cost)return;
+  prog.flowers-=cost;prog.built++;$('flwv').textContent=prog.flowers;applyVillage();saveProg();renderProg();sfx.scene();updateUndo();
+});
+$('flwv').textContent=prog.flowers;applyVillage();
+
+// ---------- undo: one free per game, then it costs flowers ----------
+let undoSnap=null,uf=false,pzm=0;
+function updateUndo(){
+  const b=$('undo');if(!b)return;
+  b.disabled=!undoSnap||(uf&&prog.flowers-(undoSnap.earned||0)<UNDO_COST);
+  $('undov').textContent=uf?UNDO_COST:'1';
+  b.setAttribute('aria-label',uf?'Undo (costs '+UNDO_COST+' flowers)':'Undo (1 free this game)');b.title=b.getAttribute('aria-label');
+}
+$('undo').addEventListener('click',()=>{
+  if(!undoSnap||drag)return;
+  const u=undoSnap,earned=u.earned||0;
+  if(uf){if(prog.flowers-earned<UNDO_COST)return;prog.flowers-=UNDO_COST}else uf=true;
+  undoSnap=null;
+  grid=u.grid;pieces=u.pieces;score=u.score;streak=u.streak;miss=u.miss;pzm=u.pzm;
+  prog.flowers=Math.max(0,prog.flowers-earned);prog.day=u.day;prog.stats=u.stats;$('flwv').textContent=prog.flowers;saveProg();
+  if(best!==u.best){best=u.best;$('bestv').textContent=best;store.set('bb-best-'+N,best)}
+  if(sceneI!==u.sceneI)setScene(u.sceneI);
+  cancelAnimationFrame(raf);shown=score;$('score').textContent=score;showStreak();
+  fx.innerHTML='';$('over').classList.remove('on');drawBoard();drawTray();saveGames();updateUndo();sfx.place();
+});
+
 function start(fresh){
   if(drag){clearPreview();ghost.innerHTML='';drag=null}
   const pz=fresh!==false&&Math.random()<PUZZLE_CHANCE?makePuzzle():null;
-  grid=Array(N*N).fill(null);score=0;
+  grid=Array(N*N).fill(null);score=0;undoSnap=null;uf=false;pzm=pz?3:0;prog.stats.games++;saveProg();
   if(pz){pz.g.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});pieces=pz.set.sort(()=>Math.random()-.5).map(s=>({s,k:rnd(COLORS)}))}
   else pieces=deal();
   streak=0;miss=0;showStreak();
   games[mode]={grid,pieces,score:0,startBest:best,streak,miss};
   cancelAnimationFrame(raf);shown=0;startBest=best;
   $('score').textContent=0;$('over').classList.remove('on');drawBoard();drawTray(true);
-  saveGames();
+  saveGames();updateUndo();
 }
 function setMode(m){
-  if(!MODES[m])m='classic';
+  if(!isMode(m))m='classic';
+  if(m===mode&&grid)return; // tapping the open size keeps the game (and its undo)
   if(drag)return;
-  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss};
+  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,uf,pzm};
+  undoSnap=null;
   mode=m;N=MODES[m];
   document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
-  best=+store.get('bb-best-'+N)||0;$('bestv').textContent=best;
+  best=Math.max(0,Math.floor(+store.get('bb-best-'+N)))||0;if(!Number.isFinite(best))best=0;$('bestv').textContent=best;
   fx.innerHTML='';buildBoard();
   const g=games[m];
-  if(g){grid=g.grid;pieces=g.pieces;score=g.score;startBest=g.startBest;streak=g.streak;miss=g.miss;showStreak();cancelAnimationFrame(raf);shown=score;$('score').textContent=score;$('over').classList.remove('on');drawBoard();drawTray(true);
+  if(g){grid=g.grid;pieces=g.pieces;score=g.score;startBest=g.startBest;streak=g.streak;miss=g.miss;uf=!!g.uf;pzm=g.pzm||0;updateUndo();showStreak();cancelAnimationFrame(raf);shown=score;$('score').textContent=score;$('over').classList.remove('on');drawBoard();drawTray(true);
     if(!pieces.some(p=>p&&canPlaceAnywhere(p.s)))afterTurn();}
   else start();
   store.set('bb-mode',m);saveGames();
@@ -582,6 +737,7 @@ function wouldClear(s,R,c){
 }
 
 let mvRaf=0;
+function redoPreview(){if(drag){drag.key=null;if(!mvRaf)mvRaf=requestAnimationFrame(frame)}}
 function onMove(e){
   if(!drag||e.pointerId!==drag.id)return;
   drag.px=e.clientX;drag.py=e.clientY;
@@ -637,6 +793,9 @@ function burst(full){
 function place(i,R,c){
   const p=pieces[i];
   if(!p||!fits(p.s,R,c)){drawTray();return}
+  const snap={grid:grid.slice(),pieces:pieces.map(q=>q&&{s:q.s,k:q.k}),score,streak,miss,pzm,sceneI,best,
+    day:JSON.parse(JSON.stringify(prog.day)),stats:{...prog.stats}};
+  const inPuzzle=pzm>0;if(pzm>0)pzm--;
   p.s.forEach(([y,x])=>grid[(R+y)*N+c+x]=p.k);
   pieces[i]=null;
   let gain=0,perfectHit=false; // no points for placing, only for clearing
@@ -660,12 +819,14 @@ function place(i,R,c){
     cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on');
     if(perfect){const f=$('frame');f.classList.remove('glow');void f.offsetWidth;f.classList.add('glow');
       if(!reduced.matches){const all=new Set(cells.map((_,j)=>j));setTimeout(()=>{if(!grid.some(v=>v))burstAt(all)},250)}
-      setTimeout(nextScene,700);}
-    const g0=grid;setTimeout(()=>{if(g0!==grid)return;full.forEach(j=>{if(!grid[j]){cells[j].className='c';cells[j].style.setProperty('--k','')}});afterTurn()},300);
+      const g1=grid;setTimeout(()=>{if(g1===grid&&!grid.some(v=>v))nextScene()},700);}
+    const g0=grid;setTimeout(()=>{if(g0!==grid)return;full.forEach(j=>{if(!grid[j]){cells[j].className='c';cells[j].style.setProperty('--k','')}});redoPreview();afterTurn()},300);
   }
   else if(streak&&++miss>=3){streak=0;miss=0}
   showStreak(!!lines);
   setScore(score+gain);
+  snap.earned=track({lines,perfect:perfectHit,streak,gain,mode,puzzle:perfectHit&&inPuzzle,score});
+  undoSnap=snap;updateUndo();
   if(lines){if(perfectHit)sfx.perfect();else sfx.clear(lines,streak)}else sfx.place();
   if(!lines)afterTurn();
   saveGames();
@@ -701,6 +862,7 @@ const sfx={
 };
 function showSnd(){const b=$('snd');b.setAttribute('aria-pressed',sndOn);b.setAttribute('aria-label',sndOn?'Sound on':'Sound off');b.title=sndOn?'Sound on':'Sound off'}
 function setScene(i){
+  i=Math.floor(+i);if(!Number.isFinite(i))i=0;
   sceneI=(i%SCENES.length+SCENES.length)%SCENES.length;const sc=SCENES[sceneI];
   COLORS=sc.k;document.documentElement.dataset.scene=sc.id;
   const sub=document.querySelector('[data-t=sub]');if(sub)sub.textContent=sc[lang];
@@ -711,7 +873,7 @@ function nextScene(){
   if(pieces)pieces.forEach(p=>{if(p)p.k=rnd(COLORS)});
   const recolor=g=>g&&g.grid.forEach((v,i)=>{if(v)g.grid[i]=rnd(COLORS)});
   Object.keys(games).forEach(m=>{if(m!==mode){recolor(games[m]);games[m].pieces.forEach(p=>{if(p)p.k=rnd(COLORS)})}});
-  grid.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});drawBoard();saveGames();
+  grid.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});drawBoard();redoPreview();saveGames();
   drawTray();
   $('toastv').textContent=SCENES[sceneI][lang];
   const t=$('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);
@@ -771,12 +933,12 @@ $('reset').addEventListener('click',start);
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
 $('snd').addEventListener('click',()=>{sndOn=!sndOn;store.set('bb-snd',sndOn?'1':'0');showSnd();if(sndOn)sfx.place()});
 showSnd();
-addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
-if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start,makePuzzle};
+addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(isMode(m)&&m!==mode)setMode(m)});
+if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start,makePuzzle,get prog(){return prog},renderProg,track};
 setScene(+store.get('bb-scene')||0);
 loadGames();
 applyLang();
-setMode(MODES[location.hash.slice(1)]?location.hash.slice(1):(store.get('bb-mode')||'classic'));
+setMode(isMode(location.hash.slice(1))?location.hash.slice(1):(store.get('bb-mode')||'classic'));
 }
 </script>
 <script>

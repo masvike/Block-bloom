@@ -10,6 +10,10 @@ A block puzzle game for the browser and phone home screen: drag pieces onto the 
 - Puzzle starts: about 1 new game in 3 begins with blocks already on the board; place the 3 pieces so the first two clear nothing and the last one (a 3×3 square or big corner) completes 3 rows and 3 columns at once, emptying the board
 - Smart dealer: every new set of 3 pieces is checked by simulation before it is dealt. All 3 can always be placed in some order; on a crowded board the set can clear at least one line; when the whole board can be cleared with 3 pieces, that chance is offered about 3 times out of 4
 - Sounds made in the browser (no audio files): a tap when placing, bells that rise with the streak, a tune for a full board clear; a speaker button turns them off
+- Undo: one free undo per game, then each undo costs 15 flowers; it takes back everything the move earned
+- Flowers and daily goals: 1 flower per cleared line, 10 per board clear, 20 per daily goal (3 new goals each day, 20 more for all three), a gift for each day you play in a row
+- Village: spend flowers to light windows, plant a garden, put up lanterns and more in the background scene (10 items)
+- Stats: games, lines, board clears, puzzles solved, best streak, best move and more
 - Games are saved: each board size keeps its game in progress when the app is closed
 - Works offline once installed
 
