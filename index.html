@@ -617,9 +617,33 @@ function place(i,R,c){
   showStreak(!!lines);
   setScore(score+gain);
   if(lines){if(perfectHit)sfx.perfect();else sfx.clear(lines,streak)}else sfx.place();
+  if(!lines)buzz(14,1);else if(perfectHit)buzz([40,40,60,40,90],3);else buzz(lines>1||streak>1?[25,35,25+Math.min(streak,5)*8]:30,lines>1||streak>1?2:1);
   if(!lines)afterTurn();
   saveGames();
 }
+
+// ---------- vibration: always on, independent of sound ----------
+// Android: navigator.vibrate. iPhone (iOS 18+): clicking the label of an <input type=checkbox switch>
+// gives a haptic tap, but only inside a touchend; so taps are queued and fired on the finger lift.
+const canVib=typeof navigator.vibrate==='function';
+const isIOS=!canVib&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+let iosTaps=0;
+function iosTap(){
+  try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);
+  document.head.appendChild(l);l.click();l.remove()}catch(e){}
+}
+function buzz(pat,taps){
+  try{if(canVib)navigator.vibrate(pat);else if(isIOS)iosTaps=Math.max(iosTaps,taps||1)}catch(e){}
+}
+function flushTaps(){
+  if(!iosTaps)return;const n=iosTaps;iosTaps=0;
+  iosTap();for(let k=1;k<n;k++)setTimeout(iosTap,k*120);
+}
+// the tray is redrawn when a piece lands, so the touched element leaves the page and its
+// touchend no longer reaches window: listen on that element itself as well
+addEventListener('touchend',flushTaps,{capture:true,passive:true});
+document.addEventListener('touchstart',e=>{if(isIOS&&e.target)e.target.addEventListener('touchend',flushTaps,{once:true,passive:true})},{capture:true,passive:true});
 
 // ---------- sound: tiny synth with Web Audio, no files ----------
 let actx=null,master=null,sndOn=store.get('bb-snd')!=='0';
@@ -688,7 +712,7 @@ function afterTurn(){
       if(g0!==grid)return;
       $('final').textContent=score;$('overbest').textContent=best;
       $('rec').classList.toggle('on',score>startBest&&score>0);
-      sfx.over();$('over').classList.add('on');$('again').focus({preventScroll:true});
+      sfx.over();buzz([120,60,200],1);$('over').classList.add('on');$('again').focus({preventScroll:true});
     },400);
   }
 }
