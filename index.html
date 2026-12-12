@@ -266,7 +266,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 {
 const MODES={classic:8,big:10,giant:12};
 const T={
- en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',pzs:'Puzzle start',pzt:'Clear it all in one go!',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
+ en:{sub:'Night village',pts:'Score',over:'No more room!',res:'Score',rec:'New record!',bestl:'Best',again:'Play again',hint:'Drag pieces onto the board. A full row or column clears.',new:'New game',best:'Best score',m8:'Classic',m10:'Big',m12:'Giant',newscene:'New scene',streak:'Streak',perfect:'Board clear!',piece:'Piece',board:'Board',lang:'LV'}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const lang='en';
 let N=8,G=3,mode='classic',streak=0,miss=0;const games={};
@@ -542,7 +542,6 @@ function start(fresh){
   cancelAnimationFrame(raf);shown=0;startBest=best;
   $('score').textContent=0;$('over').classList.remove('on');drawBoard();drawTray(true);
   saveGames();
-  if(pz)setTimeout(()=>{$('toastv').textContent=T[lang].pzt;$('toast').querySelector('small').textContent=T[lang].pzs;const t=$('toast');t.classList.add('on');setTimeout(()=>{t.classList.remove('on');t.querySelector('small').textContent=T[lang].newscene},2600)},350);
 }
 function setMode(m){
   if(!MODES[m])m='classic';
