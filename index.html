@@ -56,6 +56,14 @@ body{margin:0;background:var(--sky2);color:var(--ink);font:16px/1.5 "Baloo 2",sy
 #petals{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 #petals i{position:absolute;top:-30px;width:var(--z);height:calc(var(--z)*.7);border-radius:60% 0 60% 0;background:var(--k);opacity:.95;animation:fall var(--t) linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.2}}
+#ht{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b0d2ae6}
+#ht[hidden]{display:none}
+.ht{display:flex;flex-direction:column;gap:12px;text-align:start;width:min(340px,100%);animation:none}
+.ht b{font-size:24px}.htn{margin:0;color:var(--soft);font-size:15px}
+.hrow{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 14px;border-radius:14px;background:#0d103399;font-size:17px;font-weight:800}
+.hrow input{width:52px;height:30px}
+.hpad{display:grid;place-items:center;min-height:64px;border-radius:14px;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed266;font-weight:800;touch-action:none}
+#htinfo{margin:0;font-size:12px;line-height:1.4;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-10px);z-index:21;padding:10px 20px;border-radius:18px;background:#0d1033dd;box-shadow:0 0 0 2px #ff9ed2aa,0 10px 30px #0008;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:nowrap}
 #toast small{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ffd6ea}
 #toast b{font-size:24px}
@@ -259,6 +267,17 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
+<div id="ht" hidden>
+  <div class="card ht">
+    <b>Vibration test</b>
+    <p class="htn">Try each one and note which ones you feel.</p>
+    <label class="hrow"><span>1. Tap this switch</span><input type="checkbox" switch id="htsw"></label>
+    <button id="ht2">2. Tap here (button)</button>
+    <div id="ht3" class="hpad">3. Tap and lift here</div>
+    <pre id="htinfo"></pre>
+    <button id="htclose">Close</button>
+  </div>
+</div>
 <div id="toast" role="status"><small data-t="newscene">New scene</small><b id="toastv"></b></div>
 <script>
 {
@@ -750,7 +769,20 @@ if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get p
 setScene(+store.get('bb-scene')||0);
 loadGames();
 applyLang();
+// vibration test page: open the game with #haptic-test at the end of the address
+const BUILD='v10';
+function hapticTest(){
+  const ht=$('ht');ht.hidden=false;
+  const ua=navigator.userAgent,ios=(ua.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
+  $('htinfo').textContent=['Game build: '+BUILD,'iOS: '+(ios||'not iPhone'),'Home screen app: '+(navigator.standalone||matchMedia('(display-mode: standalone)').matches?'yes':'no'),'navigator.vibrate: '+(canVib?'yes':'no'),'Switch input support: '+(()=>{const i=document.createElement('input');i.setAttribute('switch','');return 'switch' in i?'yes':'unknown'})()].join('\n');
+  $('ht2').onclick=()=>{if(canVib)navigator.vibrate(40);else iosTap()};
+  $('ht3').addEventListener('touchend',()=>{if(canVib)navigator.vibrate(40);else iosTap()});
+  $('htclose').onclick=()=>{ht.hidden=true;history.replaceState(null,'','#'+mode)};
+}
+const wantTest=location.hash==='#haptic-test';
 setMode(MODES[location.hash.slice(1)]?location.hash.slice(1):(store.get('bb-mode')||'classic'));
+if(wantTest)hapticTest();
+addEventListener('hashchange',()=>{if(location.hash==='#haptic-test')hapticTest()});
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
