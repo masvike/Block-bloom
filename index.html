@@ -162,9 +162,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #flw{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 12px 4px 8px;font-size:16px;color:#fff;background:#0d103399;box-shadow:inset 0 0 0 2px #ff9ed288;border-radius:99px}
 #flw svg{width:20px;height:20px}#flw.pop{animation:pl .5s ease-out}
 #flw i{font-style:normal;font-size:12px;color:#ffd6ea;margin-left:2px}
-#undo{width:48px;min-height:44px;padding:0;display:grid;place-items:center;position:relative;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
-#undo svg{width:22px;height:22px}#undo:disabled{opacity:.4;cursor:default}
-#undo small{position:absolute;right:-4px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--gold);color:#3a1d00;font-size:11px;line-height:18px}
 #prog{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;background:#0b0d2ae8}
 #prog[hidden]{display:none}
 #prog .card{width:min(420px,100%);text-align:start;padding:18px 16px 16px;animation:none;margin:auto 0}
@@ -269,7 +266,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     </div>
   </div>
   <div id="tray"></div>
-  <div class="row"><span><span data-t="hint">Fill a row or column to clear it.</span> <small class="ver">v22</small></span><span class="btns"><button id="flw" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff9ed2"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.2" fill="#ffd36b"/></svg><span id="flwv">0</span><i id="flwd"></i></button><button id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 7.5A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><small id="undov">1</small></button><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
+  <div class="row"><span><span data-t="hint">Fill a row or column to clear it.</span> <small class="ver">v23</small></span><span class="btns"><button id="flw" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff9ed2"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.2" fill="#ffd36b"/></svg><span id="flwv">0</span><i id="flwd"></i></button><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
@@ -491,7 +488,7 @@ function setScore(v){score=v;const s=$('score');showScore();s.classList.remove('
 let startBest=best;
 // ---------- saved games: every board size keeps its game between visits ----------
 function saveGames(){
-  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,uf,pzm};
+  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,pzm};
   try{store.set('bb-games',JSON.stringify(games))}catch(e){}
 }
 function loadGames(){
@@ -503,7 +500,7 @@ function loadGames(){
     if(!g||!Array.isArray(g.grid)||g.grid.length!==n*n||!g.grid.every(okColor))continue;
     if(!Array.isArray(g.pieces)||g.pieces.length!==3||!g.pieces.every(p=>p===null||(p&&okShape(p.s)&&okColor(p.k))))continue;
     const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
-    games[m]={grid:g.grid,pieces:g.pieces,score:num(g.score),startBest:num(g.startBest),streak:num(g.streak),miss:Math.min(2,num(g.miss)),uf:!!g.uf,pzm:Math.min(3,num(g.pzm))};
+    games[m]={grid:g.grid,pieces:g.pieces,score:num(g.score),startBest:num(g.startBest),streak:num(g.streak),miss:Math.min(2,num(g.miss)),pzm:Math.min(3,num(g.pzm))};
   }
 }
 addEventListener('pagehide',saveGames);
@@ -559,7 +556,7 @@ const GOALS=[
  {id:'sc',t:'Score 3,000 in one game',n:3000,max:1,f:e=>e.score},
  {id:'bg',t:'Clear 5 lines on Big',n:5,f:e=>e.mode==='big'?e.lines:0},
  {id:'gi',t:'Clear 5 lines on Giant',n:5,f:e=>e.mode==='giant'?e.lines:0}];
-const GOAL_REWARD=20,ALL_GOALS_BONUS=20,UNDO_COST=15;
+const GOAL_REWARD=20,ALL_GOALS_BONUS=20;
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dstr(new Date());
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
@@ -603,7 +600,7 @@ function track(e){
 const fmt=n=>n.toLocaleString('en-US');
 function renderProg(){
   ensureDay();
-  $('pday').textContent=(prog.dayStreak>1?prog.dayStreak+' days in a row · ':'')+'Each goal gives '+GOAL_REWARD+' flowers, all three '+ALL_GOALS_BONUS+' more. Flowers pay for extra undos.';
+  $('pday').textContent=(prog.dayStreak>1?prog.dayStreak+' days in a row · ':'')+'Each goal gives '+GOAL_REWARD+' flowers, all three '+ALL_GOALS_BONUS+' more.';
   $('pgoals').innerHTML=prog.day.goals.map(g=>{const d=GOALS.find(x=>x.id===g.id);const pc=Math.round(100*Math.min(g.v,d.n)/d.n);
     return `<div class="goal${g.done?' done':''}"><span>${d.t}</span><b>${g.done?'Done':(d.n>1?fmt(Math.min(g.v,d.n))+' / '+fmt(d.n):'+'+GOAL_REWARD)}</b><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
   const st=prog.stats,bests=[8,10,12].map(n=>fmt(+store.get('bb-best-'+n)||0));
@@ -616,50 +613,30 @@ $('prog').addEventListener('click',e=>{
   if(e.target.id==='prog')$('prog').hidden=true;
 });
 $('flwv').textContent=prog.flowers;
-// ---------- undo: one free per game, then it costs flowers ----------
-let undoSnap=null,uf=false,pzm=0;
-function updateUndo(){
-  const b=$('undo');if(!b)return;
-  b.disabled=!undoSnap||(uf&&prog.flowers-(undoSnap.earned||0)<UNDO_COST);
-  $('undov').textContent=uf?UNDO_COST:'1';
-  b.setAttribute('aria-label',uf?'Undo (costs '+UNDO_COST+' flowers)':'Undo (1 free this game)');b.title=b.getAttribute('aria-label');
-}
-$('undo').addEventListener('click',()=>{
-  if(!undoSnap||drag)return;
-  const u=undoSnap,earned=u.earned||0;
-  if(uf){if(prog.flowers-earned<UNDO_COST)return;prog.flowers-=UNDO_COST}else uf=true;
-  undoSnap=null;
-  grid=u.grid;pieces=u.pieces;score=u.score;streak=u.streak;miss=u.miss;pzm=u.pzm;
-  prog.flowers=Math.max(0,prog.flowers-earned);prog.day=u.day;prog.stats=u.stats;$('flwv').textContent=prog.flowers;saveProg();
-  if(best!==u.best){best=u.best;$('bestv').textContent=best;store.set('bb-best-'+N,best)}
-  if(sceneI!==u.sceneI)setScene(u.sceneI);
-  cancelAnimationFrame(raf);shown=score;$('score').textContent=score;showStreak();
-  fx.innerHTML='';$('over').classList.remove('on');drawBoard();drawTray();saveGames();updateUndo();sfx.place();
-});
+let pzm=0; // moves left in a puzzle start
 function start(fresh){
   if(drag){clearPreview();ghost.innerHTML='';drag=null}
   const pz=fresh!==false&&Math.random()<PUZZLE_CHANCE?makePuzzle():null;
-  grid=Array(N*N).fill(null);score=0;undoSnap=null;uf=false;pzm=pz?3:0;prog.stats.games++;saveProg();
+  grid=Array(N*N).fill(null);score=0;pzm=pz?3:0;prog.stats.games++;saveProg();
   if(pz){pz.g.forEach((v,i)=>{if(v)grid[i]=rnd(COLORS)});pieces=pz.set.sort(()=>Math.random()-.5).map(s=>({s,k:rnd(COLORS)}))}
   else pieces=deal();
   streak=0;miss=0;showStreak();
   games[mode]={grid,pieces,score:0,startBest:best,streak,miss};
   cancelAnimationFrame(raf);shown=0;startBest=best;
   $('score').textContent=0;$('over').classList.remove('on');drawBoard();drawTray(true);
-  saveGames();updateUndo();
+  saveGames();
 }
 function setMode(m){
   if(!isMode(m))m='classic';
   if(m===mode&&grid)return; // tapping the open size keeps the game (and its undo)
   if(drag)return;
-  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,uf,pzm};
-  undoSnap=null;
+  if(grid)games[mode]={grid,pieces,score,startBest,streak,miss,pzm};
   mode=m;N=MODES[m];
   document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
   best=Math.max(0,Math.floor(+store.get('bb-best-'+N)))||0;if(!Number.isFinite(best))best=0;$('bestv').textContent=best;
   fx.innerHTML='';buildBoard();
   const g=games[m];
-  if(g){grid=g.grid;pieces=g.pieces;score=g.score;startBest=g.startBest;streak=g.streak;miss=g.miss;uf=!!g.uf;pzm=g.pzm||0;updateUndo();showStreak();cancelAnimationFrame(raf);shown=score;$('score').textContent=score;$('over').classList.remove('on');drawBoard();drawTray(true);
+  if(g){grid=g.grid;pieces=g.pieces;score=g.score;startBest=g.startBest;streak=g.streak;miss=g.miss;pzm=g.pzm||0;showStreak();cancelAnimationFrame(raf);shown=score;$('score').textContent=score;$('over').classList.remove('on');drawBoard();drawTray(true);
     if(!pieces.some(p=>p&&canPlaceAnywhere(p.s)))afterTurn();}
   else start();
   store.set('bb-mode',m);saveGames();
@@ -738,8 +715,6 @@ function burst(full){
 function place(i,R,c){
   const p=pieces[i];
   if(!p||!fits(p.s,R,c)){drawTray();return}
-  const snap={grid:grid.slice(),pieces:pieces.map(q=>q&&{s:q.s,k:q.k}),score,streak,miss,pzm,sceneI,best,
-    day:JSON.parse(JSON.stringify(prog.day)),stats:{...prog.stats}};
   const inPuzzle=pzm>0;if(pzm>0)pzm--;
   p.s.forEach(([y,x])=>grid[(R+y)*N+c+x]=p.k);
   pieces[i]=null;
@@ -770,8 +745,7 @@ function place(i,R,c){
   else if(streak&&++miss>=3){streak=0;miss=0}
   showStreak(!!lines);
   setScore(score+gain);
-  snap.earned=track({lines,perfect:perfectHit,streak,gain,mode,puzzle:perfectHit&&inPuzzle,score});
-  undoSnap=snap;updateUndo();
+  track({lines,perfect:perfectHit,streak,gain,mode,puzzle:perfectHit&&inPuzzle,score});
   if(lines){if(perfectHit)sfx.perfect();else sfx.clear(lines,streak)}else sfx.place();
   if(!lines)afterTurn();
   saveGames();
