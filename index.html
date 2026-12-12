@@ -296,7 +296,13 @@ const $=id=>document.getElementById(id);
 const boardEl=$('board'),trayEl=$('tray'),ghost=$('ghost'),fx=$('fx');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let grid,pieces,score,best=0,drag=null,preview=[],shown=0,raf=0;
-if(store.get('bloki-best')&&!store.get('bb-best-8'))store.set('bb-best-8',store.get('bloki-best'));
+// scoring changed (Block Blast style): wipe records made with the old points, once
+if(store.get('bb-score-ver')!=='2'){
+  try{['bloki-best','bb-best-8','bb-best-10','bb-best-12'].forEach(k=>localStorage.removeItem(k));
+    const o=JSON.parse(store.get('bb-games')||'{}');Object.values(o).forEach(g=>{if(g&&typeof g==='object'){g.score=0;g.startBest=0;g.streak=0;g.miss=0}});
+    store.set('bb-games',JSON.stringify(o))}catch(e){}
+  store.set('bb-score-ver','2');
+}
 let cells=[];
 function buildBoard(){
   cells.forEach(d=>d.remove());cells=[];
