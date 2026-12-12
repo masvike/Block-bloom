@@ -167,6 +167,8 @@ h1 small{display:block;font-size:12px;font-weight:600;color:var(--soft);letter-s
 button{font:inherit;font-weight:800;font-size:18px;color:#3a1d00;background:linear-gradient(180deg,#ffe08a,var(--gold));border:0;border-radius:14px;padding:10px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #b88a12,0 8px 16px #0006;transition:transform .1s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a12}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row button#snd{flex:none;width:48px;min-height:44px;padding:0;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5d64c8,#4248a0);box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
+#snd svg{width:24px;height:24px}#snd[aria-pressed=true] .no,#snd[aria-pressed=false] .w{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:14px;line-height:1.3}
 .btns{display:flex;gap:8px;flex:none}
 .row button{flex:none;font-size:15px;padding:6px 14px;min-height:44px;background:linear-gradient(180deg,#5d64c8,#4248a0);color:#fff;box-shadow:0 3px 0 #252a66,0 6px 12px #0005}
@@ -253,7 +255,7 @@ main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(28px,env(
     </div>
   </div>
   <div id="tray"></div>
-  <div class="row"><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span></div>
+  <div class="row"><span data-t="hint">Drag pieces onto the board. A full row or column clears.</span><button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="no" d="M16 9l6 6M22 9l-6 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 </main>
 <div id="ghost"></div>
 <div id="petals" aria-hidden="true"></div>
@@ -614,10 +616,40 @@ function place(i,R,c){
   else if(streak&&++miss>=3){streak=0;miss=0}
   showStreak(!!lines);
   setScore(score+gain);
+  if(lines){if(perfectHit)sfx.perfect();else sfx.clear(lines,streak)}else sfx.place();
   if(!lines)afterTurn();
   saveGames();
 }
 
+// ---------- sound: tiny synth with Web Audio, no files ----------
+let actx=null,master=null,sndOn=store.get('bb-snd')!=='0';
+function ac(){
+  if(!sndOn)return null;
+  try{
+    if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();master=actx.createGain();master.gain.value=.45;master.connect(actx.destination)}
+    if(actx.state==='suspended')actx.resume();
+  }catch(e){return null}
+  return actx;
+}
+// unlock audio on the first touch (iPhone needs a user gesture)
+document.addEventListener('pointerdown',()=>ac(),{capture:true,passive:true});
+function tone(f,at,dur,type,vol,to){
+  const a=ac();if(!a)return;
+  const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);
+}
+const bell=(f,at,vol)=>{tone(f,at,.55,'sine',vol);tone(f*2.76,at,.25,'sine',vol*.18);tone(f*2,at,.35,'triangle',vol*.12)};
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760,2093];
+const sfx={
+  place(){tone(190,0,.09,'triangle',.28,110);tone(1400,0,.025,'sine',.04)},
+  clear(lines,st){const i=Math.min(Math.max(st,1)-1,6);for(let k=0;k<Math.min(lines,4);k++)bell(SCALE[Math.min(i+k*2,SCALE.length-1)],k*.08,.22)},
+  perfect(){[0,2,4,5,7,9,10].forEach((n,k)=>bell(SCALE[n],k*.085,.2));tone(2637,.65,.6,'sine',.05)},
+  scene(){for(let k=0;k<7;k++)tone(SCALE[4+Math.floor(Math.random()*7)]*2,k*.06,.3,'sine',.05)},
+  over(){[392,329.63,261.63].forEach((f,k)=>tone(f,k*.2,.5,'triangle',.18,f*.97))}
+};
+function showSnd(){const b=$('snd');b.setAttribute('aria-pressed',sndOn);b.setAttribute('aria-label',sndOn?'Sound on':'Sound off');b.title=sndOn?'Sound on':'Sound off'}
 function setScene(i){
   sceneI=(i%SCENES.length+SCENES.length)%SCENES.length;const sc=SCENES[sceneI];
   COLORS=sc.k;document.documentElement.dataset.scene=sc.id;
@@ -625,7 +657,7 @@ function setScene(i){
   store.set('bb-scene',sceneI);
 }
 function nextScene(){
-  setScene(sceneI+1);
+  setScene(sceneI+1);sfx.scene();
   if(pieces)pieces.forEach(p=>{if(p)p.k=rnd(COLORS)});
   const recolor=g=>g&&g.grid.forEach((v,i)=>{if(v)g.grid[i]=rnd(COLORS)});
   Object.keys(games).forEach(m=>{if(m!==mode){recolor(games[m]);games[m].pieces.forEach(p=>{if(p)p.k=rnd(COLORS)})}});
@@ -656,7 +688,7 @@ function afterTurn(){
       if(g0!==grid)return;
       $('final').textContent=score;$('overbest').textContent=best;
       $('rec').classList.toggle('on',score>startBest&&score>0);
-      $('over').classList.add('on');$('again').focus({preventScroll:true});
+      sfx.over();$('over').classList.add('on');$('again').focus({preventScroll:true});
     },400);
   }
 }
@@ -687,6 +719,8 @@ trayEl.addEventListener('contextmenu',e=>e.preventDefault());
 $('again').addEventListener('click',start);
 $('reset').addEventListener('click',start);
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
+$('snd').addEventListener('click',()=>{sndOn=!sndOn;store.set('bb-snd',sndOn?'1':'0');showSnd();if(sndOn)sfx.place()});
+showSnd();
 addEventListener('hashchange',()=>{const m=location.hash.slice(1);if(MODES[m]&&m!==mode)setMode(m)});
 if(location.search.includes('bbtest'))window.__bb={get grid(){return grid},get pieces(){return pieces},get N(){return N},get score(){return score},place,fits,evalSet,deal,setMode,start};
 setScene(+store.get('bb-scene')||0);
